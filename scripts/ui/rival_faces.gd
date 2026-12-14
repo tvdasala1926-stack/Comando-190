@@ -29,6 +29,13 @@ func _draw() -> void:
 	var skin: Color = SKINS[h % SKINS.size()]
 	var hair: Color = HAIRS[(h / 7) % HAIRS.size()]
 	var female: bool = false if is_player else info(rival).female
+	var mustache := (h / 3) % 2 == 0
+	if is_player:
+		var ch: Chief = Game.state.chief
+		skin = SKINS[ch.skin % SKINS.size()]
+		hair = HAIRS[ch.hair % HAIRS.size()]
+		female = ch.female
+		mustache = ch.mustache
 	# fundo
 	draw_circle(c, r * 1.15, Color("#2f5fb3") if is_player else Color("#3a2f55"))
 	# cabelo comprido atrás (mulher)
@@ -40,7 +47,7 @@ func _draw() -> void:
 	for sx in [-1, 1]:
 		draw_circle(c + Vector2(sx * r * 0.27, r * 0.02), r * 0.08, Color("#1b1b1b"))
 	# bigode ou boca
-	if not female and (h / 3) % 2 == 0:
+	if not female and mustache:
 		draw_rect(Rect2(c + Vector2(-r * 0.3, r * 0.3), Vector2(r * 0.6, r * 0.12)), hair)
 	else:
 		draw_line(c + Vector2(-r * 0.2, r * 0.38), c + Vector2(r * 0.2, r * 0.38), Color("#7a2b2b"), 3.0)

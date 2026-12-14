@@ -80,7 +80,9 @@ static func draw_city(ci: CanvasItem, ops: Array, dyn: Array = []) -> void:
 		j += 1
 
 static func _draw_dyn(ci: CanvasItem, it: Dictionary) -> void:
-	if it.has("rect"):
+	if it.has("call"):
+		it.call.call(ci)
+	elif it.has("rect"):
 		ci.draw_rect(it.rect, it.color)
 	else:
 		ci.draw_texture(it.tex, it.pos, it.get("mod", Color.WHITE))

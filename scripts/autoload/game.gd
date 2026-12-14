@@ -17,6 +17,7 @@ var _save_acc := 0.0
 func _ready() -> void:
 	data = GameData.load_default()
 	state = SaveSystem.load_or_new(data)
+	state.tz_seconds = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 	if state.last_now <= 0.0:
 		state.reset_clock(now())
 	pending_events = state.tick(now())

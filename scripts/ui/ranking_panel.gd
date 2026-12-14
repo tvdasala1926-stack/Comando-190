@@ -33,6 +33,6 @@ func _build() -> void:
 		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(tv)
 		tv.add_child(UiKit.label(r.name, 24))
-		tv.add_child(UiKit.label("Você" if r.is_player else RivalFaces.chief(r.name), 19, Color(1, 1, 1, 0.65)))
+		tv.add_child(UiKit.label((Game.state.chief.name + " (você)") if r.is_player else RivalFaces.chief(r.name), 19, Color(1, 1, 1, 0.65)))
 		h.add_child(UiKit.label("Rep %d" % int(round(r.rep)), 26))
 		pos += 1

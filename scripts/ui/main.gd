@@ -16,6 +16,9 @@ var occ_panel
 var panels := {}
 var flagrante: FlagranteGame
 var celebrate: Celebration
+var radio: RadioFeed
+var news: NewsPopup
+var daily: DailyPopup
 var chase: ChaseGame       # id -> painel de gestão (Task 11)
 
 func _ready() -> void:
@@ -61,6 +64,14 @@ void fragment() {
 	root.add_child(bottom)
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var rm := MarginContainer.new()
+	rm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side in ["left", "right"]:
+		rm.add_theme_constant_override("margin_" + side, 14)
+	rm.add_theme_constant_override("margin_bottom", 8)
+	radio = RadioFeed.new()
+	rm.add_child(radio)
+	bottom.add_child(rm)
 	bottom_nav = BottomNav.instantiate()
 	bottom.add_child(bottom_nav)
 	var pad2 := ColorRect.new()
@@ -110,11 +121,17 @@ void fragment() {
 	Game.game_event.connect(_on_fx_event)
 	celebrate = Celebration.new()
 	root.add_child(celebrate)
+	news = NewsPopup.new()
+	root.add_child(news)
+	daily = DailyPopup.new()
+	root.add_child(daily)
 
 	map.show_city(Game.current_city)
 	_refresh()
 	if Game.state.stations.is_empty():
 		open_panel("cities")
+	if Game.state.tutorial_step >= Tutorial.DONE:
+		daily.try_open.call_deferred()
 	for ev in Game.pending_events:
 		banner.push_event(ev)
 	Game.pending_events.clear()
@@ -167,3 +184,7 @@ func _on_fx_event(ev: Dictionary) -> void:
 			celebrate.show_text("PROMOÇÃO!", Color("#7fd6ff"), false)
 		"rival_defeat":
 			celebrate.show_text("VOCÊ É O Nº 1!", Color("#ffd447"))
+		"press":
+			news.show_news(ev)
+		"daily":
+			celebrate.show_text("+" + UiKit.money(ev.money), Color("#ffd447"))

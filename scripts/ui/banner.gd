@@ -30,6 +30,8 @@ func push_event(ev: Dictionary) -> void:
 		"spawned":
 			text = ("Fugiu! %s — %s" if ev.get("chain", false) else ("K9 farejou! %s — %s" if ev.get("k9", false) else "%s — %s")) % [occ.name, ev.place]
 			color = Color("#b3261e")
+			if ev.get("camera", false) and not ev.get("chain", false) and not ev.get("k9", false):
+				text = "Câmera flagrou! " + text
 		"k9_found":
 			text = "K9 achou %s! +%s" % [ev.what, UiKit.money(ev.money)]
 			color = Color("#1f7a3a")
@@ -84,12 +86,18 @@ func push_event(ev: Dictionary) -> void:
 		"failure":
 			text = "Falhou: %s" % occ.name
 			color = Color("#7a1f1f")
+		"daily":
+			text = "Prêmio do dia %d: +%s" % [ev.streak, UiKit.money(ev.money)]
+			color = Color("#1f7a3a")
+		"press":
+			text = "Saiu no jornal! +%d de reputação" % int(Press.REP_BONUS)
+			color = Color("#4a5670")
 		"level_up":
 			text = "Você subiu para o nível %d!" % ev.level
 			color = Color("#8a6a00")
 		_:
 			return
-	var icons := {"k9_found": "target", "prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation"}
+	var icons := {"k9_found": "target", "prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation", "daily": "star", "press": "information"}
 	_queue.append({"ev": ev, "text": text, "color": color, "icon": icons.get(ev.type, "")})
 	if _current.is_empty():
 		_next()

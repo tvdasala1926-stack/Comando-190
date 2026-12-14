@@ -13,6 +13,7 @@ func _build() -> void:
 	if not ev.is_empty():
 		info_l.text += "\nAgora: %s em %s! Ocorrências pagam 50%% a mais." % [ev.name, Game.data.city(Game.current_city).name]
 	info_l.text += "\nAgora é %s." % ("noite: mais brigas e assaltos" if DayCycle.is_night(Game.now()) else "dia")
+	_daily_card()
 	_operation_card()
 	for i in dm.list.size():
 		var m: Dictionary = dm.list[i]
@@ -55,3 +56,15 @@ func _operation_card() -> void:
 	ps.content_margin_top = 12
 	ps.content_margin_bottom = 12
 	b.get_parent().get_parent().add_theme_stylebox_override("panel", ps)
+
+func _daily_card() -> void:
+	var gs: GameState = Game.state
+	var ok := gs.daily.available(Game.now(), gs.tz_seconds)
+	var nxt := gs.daily.next_streak(Game.now(), gs.tz_seconds)
+	var detail := "Dia %d de %d seguidos  •  %s" % [nxt, DailyBonus.MAX_STREAK, UiKit.money(DailyBonus.reward(nxt, gs.level))] if ok else "Volte amanhã: dia %d" % mini(gs.daily.streak + 1, DailyBonus.MAX_STREAK)
+	card("Prêmio do dia", detail, "Pegar" if ok else "Pego", ok, func():
+		var ev := Game.state.claim_daily(Game.now())
+		Game.act("", "coins2")
+		for e in ev:
+			Game.game_event.emit(e)
+		refresh(), CardArt.new("star", "mission"), Vector2i(nxt - 1 if ok else nxt, DailyBonus.MAX_STREAK))

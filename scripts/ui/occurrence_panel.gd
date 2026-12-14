@@ -16,6 +16,10 @@ var _call: Label
 var _chase_b: Button
 var _chip: Label
 var _sheet: PanelContainer
+var _reinf_box: PanelContainer
+var _reinf_l: Label
+var _reinf_b: Button
+var borrow := {}            # reforço aceito: code -> quantidade
 var _reward: Label
 var _bar: ProgressBar
 const SIZE_NAMES := {"P": "PEQUENA", "M": "MÉDIA", "G": "GRANDE", "Gig": "GIGANTE"}
@@ -87,6 +91,24 @@ func _ready() -> void:
 	_rows = VBoxContainer.new()
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_rows)
+	_reinf_box = PanelContainer.new()
+	var rs := UiKit.style(Color("#6b4e12"), 20, UiKit.ACCENT, 2)
+	rs.content_margin_left = 14
+	rs.content_margin_right = 10
+	rs.content_margin_top = 8
+	rs.content_margin_bottom = 8
+	_reinf_box.add_theme_stylebox_override("panel", rs)
+	v.add_child(_reinf_box)
+	var rh := HBoxContainer.new()
+	_reinf_box.add_child(rh)
+	_reinf_l = UiKit.label("", 20)
+	_reinf_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reinf_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rh.add_child(_reinf_l)
+	_reinf_b = UiKit.button("Aceitar", UiKit.ACCENT, 22)
+	_reinf_b.custom_minimum_size.x = 150
+	_reinf_b.pressed.connect(_toggle_reinforce)
+	rh.add_child(_reinf_b)
 	_chance = UiKit.label("", 30)
 	v.add_child(_chance)
 	_bar = ProgressBar.new()
@@ -126,6 +148,7 @@ func open(p_uid: int) -> void:
 		return
 	uid = p_uid
 	sent = {}
+	borrow = {}
 	_occ = Game.data.occurrence(o.occ_id)
 	_title.text = _occ.name
 	_chip.text = SIZE_NAMES.get(_occ.size, "")
@@ -152,6 +175,7 @@ func close() -> void:
 func press_minimum() -> void:
 	var free := _free()
 	sent = {}
+	borrow = {}
 	for code in _occ.required:
 		sent[code] = mini(int(_occ.required[code]), int(free.get(code, 0)))
 	_update()
@@ -210,12 +234,17 @@ func _build_rows() -> void:
 func _bump(code: String, d: int) -> void:
 	var have := int(_free().get(code, 0))
 	sent[code] = clampi(int(sent.get(code, 0)) + d, 0, have)
+	borrow = {}
 	_update()
 
 func _update() -> void:
 	for code in _counts:
-		_counts[code].text = str(sent.get(code, 0))
-	var ch := DispatchRules.success_chance(_occ.required, sent)
+		_counts[code].text = str(sent.get(code, 0)) + ("+%d" % borrow[code] if borrow.get(code, 0) > 0 else "")
+	var all := sent.duplicate()
+	for code in borrow:
+		all[code] = int(all.get(code, 0)) + int(borrow[code])
+	_update_reinforce()
+	var ch := DispatchRules.success_chance(_occ.required, all)
 	var o := Game.state.find_active(uid)
 	if not o.is_empty():
 		ch = minf(1.0, ch + _best_rank_bonus(o))
@@ -230,6 +259,34 @@ func _update() -> void:
 		create_tween().tween_property(_bar, "value", ch * 100.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_bar.value = ch * 100.0
+
+## Caixa de reforço: aparece quando falta gente e outra cidade sua tem livre.
+func _update_reinforce() -> void:
+	var offer: Dictionary = Game.state.reinforce_offer(uid, sent, Game.now()) if uid != 0 else {}
+	if not borrow.is_empty():
+		_reinf_box.visible = true
+		_reinf_l.text = "Reforço aceito: %s vêm de outra cidade (demora +30%%)." % _describe(borrow)
+		_reinf_b.text = "Cancelar"
+		return
+	_reinf_box.visible = not offer.is_empty()
+	if offer.is_empty():
+		return
+	_reinf_l.text = "Faltam unidades. Pedir reforço de outras cidades? %s (demora +30%%)" % _describe(offer)
+	_reinf_b.text = "Aceitar"
+
+func _describe(d: Dictionary) -> String:
+	var parts := []
+	for code in d:
+		parts.append("%d %s" % [d[code], Game.data.unit(code).name])
+	return ", ".join(parts)
+
+func _toggle_reinforce() -> void:
+	if borrow.is_empty():
+		borrow = Game.state.reinforce_offer(uid, sent, Game.now())
+		UiKit.play("radio")
+	else:
+		borrow = {}
+	_update()
 
 func _process(_d: float) -> void:
 	if not visible:
@@ -253,12 +310,22 @@ func _prank() -> void:
 	close()
 
 func _send() -> void:
-	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()), "siren")
+	var n := _count_units()
+	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now(), borrow), "siren")
 	if why != "":
 		_error.text = why
 	else:
 		UiKit.play("horn")
+		Game.game_event.emit({"type": "dispatched", "uid": uid, "city_id": Game.current_city, "units": n, "reinforce": not borrow.is_empty(), "occ_id": _occ.id})
 		close()
+
+func _count_units() -> int:
+	var t := 0
+	for c in sent:
+		t += int(sent[c])
+	for c in borrow:
+		t += int(borrow[c])
+	return t
 
 ## Estimativa do bônus de patente: os menos cansados vão primeiro.
 func _best_rank_bonus(o: Dictionary) -> float:
@@ -280,7 +347,7 @@ func _chase() -> void:
 	if sent.is_empty() or sent.values().all(func(n): return n == 0):
 		press_minimum()
 	var id := uid
-	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()), "siren")
+	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now(), borrow), "siren")
 	if why != "":
 		_error.text = why
 		return

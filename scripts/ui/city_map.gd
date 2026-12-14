@@ -26,6 +26,8 @@ var _moved := false
 var _pinch_dist := 0.0
 var _tween: Tween
 var fx: MapFx
+var _station_sig := ""
+var _base_floors := -1
 var _pos_by_uid := {}       # uid -> posição do balão (para efeitos ao terminar)
 
 func _ready() -> void:
@@ -41,6 +43,8 @@ func _ready() -> void:
 func show_city(city_id: int) -> void:
 	city = Game.data.city(city_id)
 	layout = CityLayout.build(city)
+	_station_sig = ""
+	_grow_station()
 	_ops = MapPainter.draw_ops(layout)
 	_build_traffic()
 	_lamps.clear()
@@ -74,6 +78,8 @@ func focus_occurrence(uid: int) -> void:
 func _process(_d: float) -> void:
 	if city.is_empty():
 		return
+	if _grow_station():
+		_ops = MapPainter.draw_ops(layout)
 	_sync_balloons()
 	ground.queue_redraw()
 	_night.queue_redraw()
@@ -101,6 +107,121 @@ func _sync_balloons() -> void:
 		if not seen.has(uid):
 			_balloons[uid].queue_free()
 			_balloons.erase(uid)
+
+## Delegacia cresce com o alojamento (mais andares). Retorna true se mudou.
+func _grow_station() -> bool:
+	var loc := _station_loc()
+	var st: Station = Game.state.stations.get(city.id)
+	if loc.is_empty():
+		return false
+	var key := Vector2i(int(loc.x), int(loc.y))
+	var b: Dictionary = layout.cells[key].building
+	if b.is_empty():
+		return false
+	var lvl := int(st.upgrades.get("alojamento", 0)) if st != null else 0
+	var sig := "%d" % lvl
+	if sig == _station_sig:
+		return false
+	_station_sig = sig
+	if not b.has("base_floors"):
+		b["base_floors"] = b.floors.duplicate()
+	var floors: Array = b.base_floors.duplicate()
+	var ftex: String = floors[0] if not floors.is_empty() else AssetCatalog.load_default().building_floors[0]
+	for i in lvl / 2:
+		floors.append(ftex)
+	b.floors = floors
+	_reposition_balloons()
+	return true
+
+func _reposition_balloons() -> void:
+	for uid in _balloons:
+		var o := Game.state.find_active(uid)
+		if o.is_empty():
+			continue
+		var key := Vector2i(int(o.location.x), int(o.location.y))
+		_balloons[uid].position = MapPainter.tile_center(key.x, key.y) - Vector2(0, MapPainter.building_top_offset(layout.cells[key]) + 52)
+
+## Itens da delegacia conforme as melhorias: bandeira, antena da central, heliponto no teto,
+## viaturas estacionadas na rua da frente e casinha do canil.
+func _station_items(out: Array) -> void:
+	var loc := _station_loc()
+	var st: Station = Game.state.stations.get(city.id)
+	if loc.is_empty() or st == null:
+		return
+	var key := Vector2i(int(loc.x), int(loc.y))
+	var cell: Dictionary = layout.cells[key]
+	var c := MapPainter.tile_center(key.x, key.y)
+	var top := c - Vector2(0, MapPainter.building_top_offset(cell) - 22)
+	var d := key.x + key.y + 0.5
+	var up: Dictionary = st.upgrades
+	var t := Game.now()
+	if int(up.get("heliponto", 0)) > 0:
+		out.append({"d": d, "call": func(ci: CanvasItem):
+			_ellipse(ci, top, Vector2(40, 20), Color("#3d4450"))
+			_ellipse_line(ci, top, Vector2(34, 17), Color("#ffd447"), 3.0)
+			ci.draw_string(_font, top + Vector2(-9, 9), "H", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)})
+	if int(up.get("central", 0)) > 0:
+		var on := int(t * 2) % 2 == 0
+		out.append({"d": d, "call": func(ci: CanvasItem):
+			var b := top + Vector2(38, -4)
+			ci.draw_line(b, b + Vector2(0, -56), Color("#c8ccd2"), 4.0)
+			ci.draw_line(b + Vector2(-10, -20), b + Vector2(10, -20), Color("#c8ccd2"), 3.0)
+			ci.draw_line(b + Vector2(-7, -36), b + Vector2(7, -36), Color("#c8ccd2"), 3.0)
+			ci.draw_circle(b + Vector2(0, -58), 5.0, Color.RED if on else Color(0.4, 0, 0))
+			if on:
+				ci.draw_circle(b + Vector2(0, -58), 12.0, Color(1, 0, 0, 0.25))})
+	# Bandeira azul da polícia.
+	var wave := sin(t * 4.0) * 4.0
+	out.append({"d": d, "call": func(ci: CanvasItem):
+		var b := top + Vector2(-40, -2)
+		ci.draw_line(b, b + Vector2(0, -50), Color("#e8e8e8"), 3.0)
+		ci.draw_colored_polygon(PackedVector2Array([b + Vector2(1, -50), b + Vector2(30, -46 + wave), b + Vector2(30, -32 + wave), b + Vector2(1, -36)]), Color("#2f5fb3"))
+		ci.draw_circle(b + Vector2(15, -41 + wave * 0.5), 4.0, Color("#ffd447"))})
+	# Viaturas estacionadas e canil em tiles vizinhos.
+	var cat := AssetCatalog.load_default()
+	var parked := mini(3, st.count_kind("vehicle", Game.data))
+	var dog := int(up.get("canil", 0)) > 0
+	for nb in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+		var k: Vector2i = key + nb
+		if not layout.cells.has(k):
+			continue
+		var nc: Dictionary = layout.cells[k]
+		var is_road := k.x % 4 == 0 or k.y % 4 == 0
+		var tc := MapPainter.tile_center(k.x, k.y)
+		if is_road and parked > 0:
+			var dir := "SE" if nb.y != 0 else "SW"
+			var tex: Texture2D = cat.texture(cat.police(dir))
+			if tex != null:
+				for i in parked:
+					var off := (Vector2(-34, 17) if nb.y != 0 else Vector2(34, 17)) * (i - (parked - 1) / 2.0) * 0.9
+					var pos := tc + off - Vector2(tex.get_width() / 2.0, tex.get_height() * 0.7)
+					out.append({"tex": tex, "pos": pos, "d": k.x + k.y + 0.2, "mod": Game.state.cosmetics.paint_color()})
+			parked = 0
+		elif not is_road and nc.building.is_empty() and dog:
+			out.append({"d": k.x + k.y + 0.3, "call": func(ci: CanvasItem): _dog_house(ci, tc)})
+			dog = false
+
+func _dog_house(ci: CanvasItem, c: Vector2) -> void:
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-20, -4), c + Vector2(0, 6), c + Vector2(0, -20), c + Vector2(-20, -30)]), Color("#a0522d"))
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, 6), c + Vector2(20, -4), c + Vector2(20, -30), c + Vector2(0, -20)]), Color("#8a4425"))
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(-24, -28), c + Vector2(-2, -46), c + Vector2(24, -28), c + Vector2(0, -16)]), Color("#c0392b"))
+	ci.draw_circle(c + Vector2(-10, -12), 6.0, Color("#2b1d14"))
+	ci.draw_circle(c + Vector2(14, 4), 6.0, Color("#c08a4a"))
+	ci.draw_circle(c + Vector2(20, 0), 4.0, Color("#c08a4a"))
+
+static func _ellipse(ci: CanvasItem, c: Vector2, r: Vector2, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 24:
+		var a := TAU * i / 24.0
+		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
+	ci.draw_colored_polygon(pts, col)
+
+static func _ellipse_line(ci: CanvasItem, c: Vector2, r: Vector2, col: Color, w: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 33:
+		var a := TAU * i / 32.0
+		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
+	ci.draw_polyline(pts, col, w, true)
 
 ## Moedas e texto subindo no local quando a ocorrência termina.
 func show_result(ev: Dictionary) -> void:
@@ -168,6 +289,7 @@ func _vehicles() -> Array:
 			dir = _reverse(dir)
 		_add_car(out, cat.texture(cat.civil[car.model].get(dir, "")), sp, car.lane, car.path, t, dir)
 	# Viaturas: 1/3 ida, 1/3 no local (giroflex), 1/3 volta.
+	_station_items(out)
 	var st := _station_loc()
 	fx.sirens.clear()
 	if st.is_empty():
