@@ -33,9 +33,15 @@ func _initialize() -> void:
 	elif a.size() > 4 and a[4] == "occ":
 		main.occ_panel.open(gs.active[1].uid)
 		main.occ_panel.press_minimum()
+	elif a.size() > 4 and a[4] == "fx":
+		var o: Dictionary = gs.active[1]
+		main._on_fx_event({"type": "success", "uid": o.uid, "city_id": city, "money": 1409, "xp": 30})
+		main._on_fx_event({"type": "level_up", "level": 12})
+		for i in 12:
+			await process_frame
 	elif a.size() > 4 and a[4] != "":
 		main.open_panel(a[4])
-	for i in 10:
+	for i in (0 if a.size() > 4 and a[4] == "fx" else 40):
 		await process_frame
 	root.get_texture().get_image().save_png(out)
 	quit()

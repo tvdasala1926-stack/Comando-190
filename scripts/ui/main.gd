@@ -15,6 +15,7 @@ var bottom_nav
 var occ_panel
 var panels := {}
 var flagrante: FlagranteGame
+var celebrate: Celebration
 var chase: ChaseGame       # id -> painel de gestão (Task 11)
 
 func _ready() -> void:
@@ -25,6 +26,21 @@ func _ready() -> void:
 	ui.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var safe := UiKit.safe_margins(get_viewport())
+	var vig := ColorRect.new()
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+void fragment() {
+	vec2 d = UV - vec2(0.5);
+	d.x *= 0.8;
+	float v = smoothstep(0.32, 0.75, length(d));
+	COLOR = vec4(0.02, 0.03, 0.1, v * 0.55);
+}"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	vig.material = mat
+	root.add_child(vig)
+	vig.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var top := VBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -91,6 +107,9 @@ func _ready() -> void:
 	map.balloon_tapped.connect(func(uid): occ_panel.open(uid))
 	Game.state_changed.connect(_refresh)
 	Game.game_event.connect(banner.push_event)
+	Game.game_event.connect(_on_fx_event)
+	celebrate = Celebration.new()
+	root.add_child(celebrate)
 
 	map.show_city(Game.current_city)
 	_refresh()
@@ -137,3 +156,14 @@ func _on_minigame_event(ev: Dictionary) -> void:
 		Game.state.resolve_flagrante(ev.uid, false)
 		return
 	flagrante.start(ev.uid)
+
+func _on_fx_event(ev: Dictionary) -> void:
+	match ev.type:
+		"success", "failure":
+			map.show_result(ev)
+		"level_up":
+			celebrate.show_text("NÍVEL %d!" % int(ev.get("level", Game.state.level)), Color("#ffd447"))
+		"promoted":
+			celebrate.show_text("PROMOÇÃO!", Color("#7fd6ff"), false)
+		"rival_defeat":
+			celebrate.show_text("VOCÊ É O Nº 1!", Color("#ffd447"))

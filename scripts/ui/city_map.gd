@@ -25,6 +25,8 @@ var _press_pos := Vector2.ZERO
 var _moved := false
 var _pinch_dist := 0.0
 var _tween: Tween
+var fx: MapFx
+var _pos_by_uid := {}       # uid -> posição do balão (para efeitos ao terminar)
 
 func _ready() -> void:
 	ground.draw.connect(_draw_ground)
@@ -32,6 +34,9 @@ func _ready() -> void:
 	add_child(_night)
 	move_child(_night, ground.get_index() + 1)
 	_night.draw.connect(_draw_night)
+	fx = MapFx.new()
+	fx.map = self
+	add_child(fx)
 
 func show_city(city_id: int) -> void:
 	city = Game.data.city(city_id)
@@ -47,6 +52,7 @@ func show_city(city_id: int) -> void:
 	for b in _balloons.values():
 		b.queue_free()
 	_balloons.clear()
+	_pos_by_uid.clear()
 	ground.queue_redraw()
 	var st := _station_loc()
 	cam.position = MapPainter.tile_center(int(st.x), int(st.y)) if not st.is_empty() else Vector2.ZERO
@@ -87,6 +93,7 @@ func _sync_balloons() -> void:
 			var h := MapPainter.building_top_offset(layout.cells[key])
 			b.position = MapPainter.tile_center(key.x, key.y) - Vector2(0, h + 52)
 			b.setup(o, Game.data.occurrence(o.occ_id))
+			_pos_by_uid[o.uid] = b.position
 			_balloons[o.uid] = b
 		else:
 			b.sync(o)
@@ -94,6 +101,14 @@ func _sync_balloons() -> void:
 		if not seen.has(uid):
 			_balloons[uid].queue_free()
 			_balloons.erase(uid)
+
+## Moedas e texto subindo no local quando a ocorrência termina.
+func show_result(ev: Dictionary) -> void:
+	if city.is_empty() or ev.get("city_id", -1) != city.id or not _pos_by_uid.has(ev.uid):
+		return
+	var p: Vector2 = _pos_by_uid[ev.uid] + Vector2(0, -40)
+	_pos_by_uid.erase(ev.uid)
+	fx.burst(p, ev.type == "success", int(ev.get("money", 0)), int(ev.get("xp", 0)))
 
 func _station_loc() -> Dictionary:
 	for l in city.get("locations", []):
@@ -154,6 +169,7 @@ func _vehicles() -> Array:
 		_add_car(out, cat.texture(cat.civil[car.model].get(dir, "")), sp, car.lane, car.path, t, dir)
 	# Viaturas: 1/3 ida, 1/3 no local (giroflex), 1/3 volta.
 	var st := _station_loc()
+	fx.sirens.clear()
 	if st.is_empty():
 		return out
 	for o in Game.state.active:
@@ -173,6 +189,7 @@ func _vehicles() -> Array:
 		var p := _add_car(out, cat.texture(cat.police(dir)), sp, 1.0, path, t, dir)
 		out[-1]["mod"] = Game.state.cosmetics.paint_color()
 		var on := int(now * 6) % 2 == 0
+		fx.sirens.append(p.pos)
 		out.append({"rect": Rect2(p.pos + Vector2(-9, -30), Vector2(8, 6)), "color": Color.RED if on else Color.BLUE, "d": p.d})
 		out.append({"rect": Rect2(p.pos + Vector2(1, -30), Vector2(8, 6)), "color": Color.BLUE if on else Color.RED, "d": p.d})
 	for uid in _routes.keys():

@@ -98,7 +98,11 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var s: GameState = Game.state
-	money_l.text = UiKit.money(s.money)
+	if _last_money >= 0 and s.money > _last_money:
+		var from := _last_money
+		create_tween().tween_method(func(v: float): money_l.text = UiKit.money(int(v)), float(from), float(s.money), 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		money_l.text = UiKit.money(s.money)
 	if _last_money >= 0 and s.money > _last_money:
 		money_l.pivot_offset = money_l.size / 2.0
 		var tw := create_tween()

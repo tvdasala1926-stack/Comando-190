@@ -14,6 +14,11 @@ var _counts := {}   # code -> Label
 var _frees := {}    # code -> Label (livres, atualiza sozinho)
 var _call: Label
 var _chase_b: Button
+var _chip: Label
+var _sheet: PanelContainer
+var _reward: Label
+var _bar: ProgressBar
+const SIZE_NAMES := {"P": "PEQUENA", "M": "MÉDIA", "G": "GRANDE", "Gig": "GIGANTE"}
 signal chase_started(uid: int)
 
 func _ready() -> void:
@@ -27,6 +32,7 @@ func _ready() -> void:
 	var sheet := PanelContainer.new()
 	sheet.add_theme_stylebox_override("panel", UiKit.sheet_style())
 	add_child(sheet)
+	_sheet = sheet
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sheet.anchor_top = 0.3
 	sheet.offset_top = 0
@@ -35,6 +41,17 @@ func _ready() -> void:
 	sheet.add_child(v)
 	_title = UiKit.label("", 34, UiKit.ACCENT)
 	v.add_child(_title)
+	var info := HBoxContainer.new()
+	info.add_theme_constant_override("separation", 12)
+	v.add_child(info)
+	_chip = UiKit.label("", 18, Color.WHITE)
+	_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_chip.custom_minimum_size = Vector2(130, 36)
+	info.add_child(_chip)
+	_reward = UiKit.label("", 24, Color("#ffd447"))
+	_reward.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_child(_reward)
 	_place = UiKit.label("", 24)
 	v.add_child(_place)
 	_time = UiKit.label("", 26)
@@ -72,6 +89,15 @@ func _ready() -> void:
 	scroll.add_child(_rows)
 	_chance = UiKit.label("", 30)
 	v.add_child(_chance)
+	_bar = ProgressBar.new()
+	_bar.show_percentage = false
+	_bar.custom_minimum_size.y = 22
+	_bar.max_value = 100
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0, 0, 0, 0.35)
+	bg.set_corner_radius_all(11)
+	_bar.add_theme_stylebox_override("background", bg)
+	v.add_child(_bar)
 	_error = UiKit.label("", 24, UiKit.BAD)
 	v.add_child(_error)
 	var actions := HBoxContainer.new()
@@ -102,6 +128,13 @@ func open(p_uid: int) -> void:
 	sent = {}
 	_occ = Game.data.occurrence(o.occ_id)
 	_title.text = _occ.name
+	_chip.text = SIZE_NAMES.get(_occ.size, "")
+	var cs := StyleBoxFlat.new()
+	cs.bg_color = Balloon.SIZE_COLORS.get(_occ.size, Color.ORANGE)
+	cs.set_corner_radius_all(18)
+	_chip.add_theme_stylebox_override("normal", cs)
+	var mult: float = Game.state.reputations[o.city_id].reward_multiplier()
+	_reward.text = "Paga até %s  ·  +%d XP" % [UiKit.money(int(round(_occ.reward_money * mult))), _occ.reward_xp]
 	_place.text = "📍 %s" % o.location.name
 	_call.text = "Ligação 190: \"%s\"" % o.get("call", "")
 	_error.text = ""
@@ -109,6 +142,8 @@ func open(p_uid: int) -> void:
 	_update()
 	_chase_b.visible = Game.state.can_chase(uid)
 	visible = true
+	_sheet.modulate.a = 0.0
+	create_tween().tween_property(_sheet, "modulate:a", 1.0, 0.18)
 
 func close() -> void:
 	visible = false
@@ -187,6 +222,14 @@ func _update() -> void:
 	_chance.text = "Chance de sucesso: %d%%" % int(round(ch * 100))
 	var col := UiKit.OK if ch >= 1.0 else (UiKit.ACCENT if ch >= 0.7 else (Color("#f07b2c") if ch > 0.2 else UiKit.BAD))
 	_chance.add_theme_color_override("font_color", col)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = col
+	fill.set_corner_radius_all(11)
+	_bar.add_theme_stylebox_override("fill", fill)
+	if is_inside_tree():
+		create_tween().tween_property(_bar, "value", ch * 100.0, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_bar.value = ch * 100.0
 
 func _process(_d: float) -> void:
 	if not visible:
