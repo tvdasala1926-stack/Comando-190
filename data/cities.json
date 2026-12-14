@@ -317,8 +317,8 @@
   "unlock_level": 22,
   "unlock_cost": 1000000,
   "floors": [
-   3,
-   8
+   2,
+   5
   ],
   "palette": {
    "ground": "#7f9a78",
@@ -476,8 +476,8 @@
   "unlock_level": 35,
   "unlock_cost": 10000000,
   "floors": [
-   6,
-   12
+   3,
+   7
   ],
   "palette": {
    "ground": "#6d7f78",

@@ -104,12 +104,15 @@ static func _filler(cell: Dictionary, cat: AssetCatalog, city: Dictionary, x: in
 		else:
 			_set_ground(cell, cat, "land_grass2")
 		return
-	if r < 72:
+	if r < 64:
 		_set_ground(cell, cat, "city_side")
 		var base: String = cat.building_bases[_h(city.id, x, y, 2) % cat.building_bases.size()]
 		var total := lo + _h(city.id, x, y, 7) % (hi - lo + 1)
+		# Um terço dos prédios fica baixo, para não esconder as ruas.
+		if _h(city.id, x, y, 9) % 3 == 0:
+			total = maxi(1, lo - 1)
 		cell.building = _building(cat, city.id, x, y, base, total, total <= 2 and _h(city.id, x, y, 8) % 3 == 0)
-	elif r < 84:
+	elif r < 80:
 		_set_ground(cell, cat, "city_park")
 		cell.prop = cat.props.tree
 	else:

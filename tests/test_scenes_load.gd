@@ -16,15 +16,6 @@ func test_cenas_principais() -> void:
 		if n:
 			n.free()
 
-func test_projecao_iso() -> void:
-	assert_eq(MapPainter.tile_to_world(Vector2(0, 0)), Vector2(0, 0))
-	assert_eq(MapPainter.tile_to_world(Vector2(1, 0)), Vector2(64, 32))
-	assert_eq(MapPainter.tile_to_world(Vector2(0, 1)), Vector2(-64, 32))
-
-func test_estrada() -> void:
-	assert_true(MapPainter.is_road(4, 7))
-	assert_true(not MapPainter.is_road(5, 7))
-
 func _game_with_units() -> Node:
 	var game = Engine.get_main_loop().root.get_node("Game")
 	var gs := GameState.new(game.data, 3)

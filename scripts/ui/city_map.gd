@@ -12,6 +12,9 @@ const TAP_SLOP := 24.0
 @onready var cam: Camera2D = $Camera2D
 
 var city: Dictionary = {}
+var layout: Dictionary = {}
+var _ops: Array = []
+var _font: Font = preload("res://assets/fonts/Fredoka.ttf")
 var _balloons := {}            # uid -> Balloon
 var _touches := {}             # index -> posição
 var _press_pos := Vector2.ZERO
@@ -24,6 +27,8 @@ func _ready() -> void:
 
 func show_city(city_id: int) -> void:
 	city = Game.data.city(city_id)
+	layout = CityLayout.build(city)
+	_ops = MapPainter.draw_ops(layout)
 	for b in _balloons.values():
 		b.queue_free()
 	_balloons.clear()
@@ -62,8 +67,9 @@ func _sync_balloons() -> void:
 			b = BalloonScene.instantiate()
 			balloons_root.add_child(b)
 			var loc: Dictionary = o.location
-			var h := maxf(MapPainter.building_height(city, int(loc.x), int(loc.y)), 2 * MapPainter.FLOOR_H) + 10.0
-			b.position = MapPainter.tile_center(int(loc.x), int(loc.y)) - Vector2(0, h + 70)
+			var key := Vector2i(int(loc.x), int(loc.y))
+			var h := MapPainter.building_top_offset(layout.cells[key])
+			b.position = MapPainter.tile_center(key.x, key.y) - Vector2(0, h + 52)
 			b.setup(o, Game.data.occurrence(o.occ_id))
 			_balloons[o.uid] = b
 		else:
@@ -82,7 +88,8 @@ func _station_loc() -> Dictionary:
 func _draw_ground() -> void:
 	if city.is_empty():
 		return
-	MapPainter.draw_city(ground, city, Game.state.stations.has(city.id))
+	MapPainter.draw_city(ground, layout, _ops)
+	MapPainter.draw_labels(ground, city, layout, Game.state.stations.has(city.id), _font)
 
 ## Viaturas animadas indo até a ocorrência e voltando.
 func _draw() -> void:
