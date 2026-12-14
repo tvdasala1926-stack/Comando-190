@@ -1,0 +1,73 @@
+class_name SaveSystem
+extends RefCounted
+## Salva e carrega o jogo em JSON. Tempos em Unix (s).
+
+const DEFAULT_PATH := "user://save.json"
+const VERSION := 1
+
+static func to_dict(s: GameState) -> Dictionary:
+	var st := {}
+	for cid in s.stations:
+		st[str(cid)] = s.stations[cid].to_dict()
+	var rp := {}
+	for cid in s.reputations:
+		rp[str(cid)] = s.reputations[cid].to_dict()
+	var timers := {}
+	for cid in s.spawn_timers:
+		timers[str(cid)] = s.spawn_timers[cid]
+	return {
+		"version": VERSION, "money": s.money, "xp": s.xp, "level": s.level,
+		"stations": st, "reputations": rp, "active": s.active.duplicate(true),
+		"log": s.log.duplicate(), "spawn_timers": timers,
+		"last_now": s.last_now, "next_uid": s.next_uid,
+	}
+
+static func from_dict(d: Dictionary, data: GameData) -> GameState:
+	var s := GameState.new(data)
+	s.money = int(d.get("money", GameState.START_MONEY))
+	s.xp = int(d.get("xp", 0))
+	s.level = int(d.get("level", 1))
+	var st: Dictionary = d.get("stations", {})
+	for k in st:
+		s.stations[int(k)] = Station.from_dict(st[k])
+	var rp: Dictionary = d.get("reputations", {})
+	for k in rp:
+		s.reputations[int(k)] = CityReputation.from_dict(rp[k])
+	var timers: Dictionary = d.get("spawn_timers", {})
+	for k in timers:
+		s.spawn_timers[int(k)] = float(timers[k])
+	for o in d.get("active", []):
+		var sent := {}
+		for c in o.get("sent", {}):
+			sent[c] = int(o.sent[c])
+		s.active.append({
+			"uid": int(o.uid), "occ_id": str(o.occ_id), "city_id": int(o.city_id),
+			"location": o.location, "expires_at": float(o.expires_at),
+			"dispatched": bool(o.dispatched), "sent": sent,
+			"ends_at": float(o.ends_at), "chance": float(o.chance),
+		})
+	for m in d.get("log", []):
+		s.log.append(str(m))
+	s.last_now = float(d.get("last_now", 0.0))
+	s.next_uid = int(d.get("next_uid", 1))
+	return s
+
+static func save(s: GameState, path := DEFAULT_PATH) -> void:
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		push_error("Não salvou: %s" % FileAccess.get_open_error())
+		return
+	f.store_string(JSON.stringify(to_dict(s)))
+	f.close()
+	# Troca atômica: um app fechado no meio não corrompe o save.
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
+
+static func load_or_new(data: GameData, path := DEFAULT_PATH) -> GameState:
+	if FileAccess.file_exists(path):
+		var f := FileAccess.open(path, FileAccess.READ)
+		if f != null:
+			var json := JSON.new()
+			if json.parse(f.get_as_text()) == OK and json.data is Dictionary:
+				return from_dict(json.data, data)
+	return GameState.new(data)
