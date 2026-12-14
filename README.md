@@ -4,11 +4,15 @@ Jogo de polícia para celular Android (em pé). Você é o chefe de polícia: ab
 
 ## O que tem no jogo
 
-- 5 cidades, da vila de interior à metrópole, com arte isométrica, trânsito e viaturas nas ruas.
-- 24 tipos de ocorrência com tempo para atender, ligação 190 e trotes com pistas.
+- 8 cidades, da vila de interior à Capital Federal (com Porto Azul e Fronteira Sul), com arte isométrica, trânsito e viaturas nas ruas.
+- 30+ tipos de ocorrência com tempo para atender, ligação 190 e trotes com pistas.
 - Policiais com patente (Soldado → Capitão) e cansaço; capitão escolhe Força Tática ou patrulha.
 - Cela, presídio opcional, central de despacho com renda offline.
 - Dia e noite, eventos (Carnaval, futebol, show), missões diárias e rivais com rosto e provocações.
+- Unidade K9 com canil: barrinha passiva que acha droga, armas ou um depósito do tráfico.
+- Minijogos às vezes: prisão em flagrante e perseguição arrastando o dedo.
+- Pintura das viaturas e uniformes; chuva; operação especial da semana com várias cidades.
+- Notificações no celular quando a equipe volta ou a central rende.
 - Sons e música originais; liga/desliga em Ajustes.
 
 ## Como instalar no celular
