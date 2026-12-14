@@ -13,7 +13,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 40,
   "reward_xp": 5
@@ -32,7 +35,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 40,
   "reward_xp": 5
@@ -51,7 +57,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 70,
   "reward_xp": 8,
@@ -76,7 +85,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 70,
   "reward_xp": 8
@@ -95,7 +107,10 @@
    "2": "incomum",
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 90,
   "reward_xp": 10
@@ -114,7 +129,10 @@
    "2": "incomum",
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 60,
   "reward_xp": 8
@@ -132,7 +150,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 180,
   "reward_xp": 18
@@ -150,7 +171,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 110,
   "reward_xp": 12
@@ -168,7 +192,10 @@
    "2": "comum",
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 200,
   "reward_xp": 20,
@@ -192,7 +219,10 @@
    "2": "incomum",
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 350,
   "reward_xp": 30,
@@ -216,7 +246,10 @@
    "2": "incomum",
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 320,
   "reward_xp": 28,
@@ -239,7 +272,10 @@
   "rarity": {
    "3": "comum",
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 600,
   "reward_xp": 45,
@@ -262,7 +298,10 @@
   "rarity": {
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 700,
   "reward_xp": 50,
@@ -285,7 +324,10 @@
   "rarity": {
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 1500,
   "reward_xp": 90
@@ -302,7 +344,10 @@
   "rarity": {
    "3": "incomum",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 650,
   "reward_xp": 48,
@@ -326,7 +371,10 @@
   "rarity": {
    "3": "rara",
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 4000,
   "reward_xp": 200,
@@ -349,7 +397,10 @@
   "location_kind": "joalheria",
   "rarity": {
    "4": "comum",
-   "5": "comum"
+   "5": "comum",
+   "6": "comum",
+   "7": "comum",
+   "8": "comum"
   },
   "reward_money": 5000,
   "reward_xp": 240,
@@ -373,7 +424,10 @@
   "location_kind": "avenida",
   "rarity": {
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 9000,
   "reward_xp": 380,
@@ -396,7 +450,10 @@
   "location_kind": "ferro_velho",
   "rarity": {
    "4": "incomum",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 8000,
   "reward_xp": 350,
@@ -421,7 +478,10 @@
   "location_kind": "casa",
   "rarity": {
    "4": "rara",
-   "5": "incomum"
+   "5": "incomum",
+   "6": "incomum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 25000,
   "reward_xp": 900
@@ -438,7 +498,10 @@
   },
   "location_kind": "porto",
   "rarity": {
-   "5": "incomum"
+   "5": "incomum",
+   "6": "comum",
+   "7": "incomum",
+   "8": "incomum"
   },
   "reward_money": 30000,
   "reward_xp": 1000,
@@ -460,7 +523,10 @@
   },
   "location_kind": "presidio",
   "rarity": {
-   "5": "rara"
+   "5": "rara",
+   "6": "rara",
+   "7": "rara",
+   "8": "rara"
   },
   "reward_money": 80000,
   "reward_xp": 2500
@@ -478,7 +544,10 @@
   },
   "location_kind": "banco_central",
   "rarity": {
-   "5": "muito_rara"
+   "5": "muito_rara",
+   "6": "muito_rara",
+   "7": "muito_rara",
+   "8": "rara"
   },
   "reward_money": 200000,
   "reward_xp": 5000,
@@ -505,9 +574,192 @@
   },
   "location_kind": "aeroporto",
   "rarity": {
-   "5": "muito_rara"
+   "5": "muito_rara",
+   "6": "muito_rara",
+   "7": "muito_rara",
+   "8": "muito_rara"
   },
   "reward_money": 250000,
   "reward_xp": 6000
+ },
+ {
+  "id": "arrastao_praia",
+  "name": "Arrastão na praia",
+  "size": "M",
+  "required": {
+   "P": 5,
+   "M": 2,
+   "V": 2
+  },
+  "location_kind": "praia",
+  "rarity": {
+   "6": "comum"
+  },
+  "reward_money": 2500,
+  "reward_xp": 120,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.3
+   }
+  ]
+ },
+ {
+  "id": "roubo_iate",
+  "name": "Roubo de iate",
+  "size": "G",
+  "required": {
+   "P": 8,
+   "T": 3,
+   "V": 3,
+   "H": 1
+  },
+  "location_kind": "porto",
+  "rarity": {
+   "6": "incomum",
+   "7": "rara",
+   "8": "rara"
+  },
+  "reward_money": 45000,
+  "reward_xp": 1300,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.35
+   }
+  ]
+ },
+ {
+  "id": "contrabando",
+  "name": "Contrabando na fronteira",
+  "size": "G",
+  "required": {
+   "P": 10,
+   "T": 4,
+   "V": 5,
+   "B": 1
+  },
+  "location_kind": "aduana",
+  "rarity": {
+   "7": "comum",
+   "8": "incomum"
+  },
+  "reward_money": 70000,
+  "reward_xp": 1800,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.35
+   }
+  ]
+ },
+ {
+  "id": "trafico_armas",
+  "name": "Tráfico de armas",
+  "size": "Gig",
+  "required": {
+   "P": 15,
+   "T": 8,
+   "V": 8,
+   "B": 2,
+   "H": 1
+  },
+  "location_kind": "aduana",
+  "rarity": {
+   "7": "rara",
+   "8": "rara"
+  },
+  "reward_money": 400000,
+  "reward_xp": 8000,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.4
+   }
+  ]
+ },
+ {
+  "id": "manifestacao",
+  "name": "Manifestação violenta",
+  "size": "G",
+  "required": {
+   "P": 20,
+   "T": 6,
+   "V": 6,
+   "B": 2
+  },
+  "location_kind": "praca",
+  "rarity": {
+   "8": "comum"
+  },
+  "reward_money": 120000,
+  "reward_xp": 2500
+ },
+ {
+  "id": "roubo_museu",
+  "name": "Roubo ao museu",
+  "size": "Gig",
+  "required": {
+   "P": 18,
+   "T": 8,
+   "N": 1,
+   "V": 10,
+   "H": 1
+  },
+  "location_kind": "museu",
+  "rarity": {
+   "8": "rara"
+  },
+  "reward_money": 700000,
+  "reward_xp": 12000,
+  "chain": [
+   {
+    "to": "fuga_aviao",
+    "chance": 0.25
+   },
+   {
+    "to": "perseguicao",
+    "chance": 0.4
+   }
+  ]
+ },
+ {
+  "id": "sequestro_autoridade",
+  "name": "Sequestro de autoridade",
+  "size": "Gig",
+  "required": {
+   "P": 20,
+   "T": 10,
+   "N": 2,
+   "V": 10,
+   "B": 3,
+   "H": 2
+  },
+  "location_kind": "embaixada",
+  "rarity": {
+   "8": "muito_rara"
+  },
+  "reward_money": 1500000,
+  "reward_xp": 25000
+ },
+ {
+  "id": "deposito_trafico",
+  "name": "Depósito do tráfico (achado pelo K9)",
+  "size": "G",
+  "required": {
+   "P": 6,
+   "T": 2,
+   "V": 3
+  },
+  "location_kind": "casa",
+  "rarity": {},
+  "reward_money": 20000,
+  "reward_xp": 600,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.3
+   }
+  ]
  }
 ]

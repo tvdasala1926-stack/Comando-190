@@ -1,653 +1,1312 @@
 [
- {
-  "id": 1,
-  "name": "Vila Esperança",
-  "size": 13,
-  "rivals": [],
-  "unlock_level": 1,
-  "unlock_cost": 500,
-  "floors": [
-   1,
-   1
-  ],
-  "palette": {
-   "ground": "#b9a36b",
-   "road": "#9c7a4f",
-   "building": "#e8d8b8",
-   "roof": "#b5533c",
-   "accent": "#5f8a3a"
+  {
+    "id": 1,
+    "name": "Vila Esperança",
+    "size": 13,
+    "rivals": [],
+    "unlock_level": 1,
+    "unlock_cost": 500,
+    "floors": [
+      1,
+      1
+    ],
+    "palette": {
+      "ground": "#b9a36b",
+      "road": "#9c7a4f",
+      "building": "#e8d8b8",
+      "roof": "#b5533c",
+      "accent": "#5f8a3a"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rua do Comércio",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      }
+    ]
   },
-  "locations": [
-   {
-    "id": "delegacia_0",
-    "kind": "delegacia",
-    "name": "Delegacia",
-    "x": 6,
-    "y": 6
-   },
-   {
-    "id": "rua_1",
-    "kind": "rua",
-    "name": "Rua do Comércio",
-    "x": 3,
-    "y": 5
-   },
-   {
-    "id": "rua_2",
-    "kind": "rua",
-    "name": "Estrada Velha",
-    "x": 9,
-    "y": 9
-   },
-   {
-    "id": "casa_3",
-    "kind": "casa",
-    "name": "Casa dos Souza",
-    "x": 2,
-    "y": 9
-   },
-   {
-    "id": "casa_4",
-    "kind": "casa",
-    "name": "Sítio Boa Vista",
-    "x": 10,
-    "y": 3
-   },
-   {
-    "id": "bar_5",
-    "kind": "bar",
-    "name": "Bar do Zé",
-    "x": 5,
-    "y": 7
-   },
-   {
-    "id": "praca_6",
-    "kind": "praca",
-    "name": "Praça da Matriz",
-    "x": 7,
-    "y": 3
-   }
-  ]
- },
- {
-  "id": 2,
-  "name": "São Bento",
-  "size": 14,
-  "rivals": [
-   "Delegacia do Delegado Ramos"
-  ],
-  "unlock_level": 5,
-  "unlock_cost": 10000,
-  "floors": [
-   1,
-   2
-  ],
-  "palette": {
-   "ground": "#a9b56b",
-   "road": "#8a8a80",
-   "building": "#efe3c8",
-   "roof": "#c0623e",
-   "accent": "#4f8f3f"
+  {
+    "id": 2,
+    "name": "São Bento",
+    "size": 14,
+    "rivals": [
+      "Delegacia do Delegado Ramos"
+    ],
+    "unlock_level": 5,
+    "unlock_cost": 10000,
+    "floors": [
+      1,
+      2
+    ],
+    "palette": {
+      "ground": "#a9b56b",
+      "road": "#8a8a80",
+      "building": "#efe3c8",
+      "roof": "#c0623e",
+      "accent": "#4f8f3f"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rua do Comércio",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 11,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      }
+    ]
   },
-  "locations": [
-   {
-    "id": "delegacia_0",
-    "kind": "delegacia",
-    "name": "Delegacia",
-    "x": 6,
-    "y": 6
-   },
-   {
-    "id": "rua_1",
-    "kind": "rua",
-    "name": "Rua do Comércio",
-    "x": 3,
-    "y": 5
-   },
-   {
-    "id": "rua_2",
-    "kind": "rua",
-    "name": "Estrada Velha",
-    "x": 9,
-    "y": 9
-   },
-   {
-    "id": "casa_3",
-    "kind": "casa",
-    "name": "Casa dos Souza",
-    "x": 2,
-    "y": 9
-   },
-   {
-    "id": "casa_4",
-    "kind": "casa",
-    "name": "Sítio Boa Vista",
-    "x": 10,
-    "y": 3
-   },
-   {
-    "id": "bar_5",
-    "kind": "bar",
-    "name": "Bar do Zé",
-    "x": 5,
-    "y": 7
-   },
-   {
-    "id": "praca_6",
-    "kind": "praca",
-    "name": "Praça da Matriz",
-    "x": 7,
-    "y": 3
-   },
-   {
-    "id": "cruzamento_7",
-    "kind": "cruzamento",
-    "name": "Cruzamento Central",
-    "x": 9,
-    "y": 6
-   },
-   {
-    "id": "estacionamento_8",
-    "kind": "estacionamento",
-    "name": "Estacionamento da Feira",
-    "x": 11,
-    "y": 10
-   },
-   {
-    "id": "supermercado_9",
-    "kind": "supermercado",
-    "name": "Mercado Bom Preço",
-    "x": 11,
-    "y": 5
-   },
-   {
-    "id": "farmacia_10",
-    "kind": "farmacia",
-    "name": "Farmácia Saúde",
-    "x": 5,
-    "y": 11
-   }
-  ]
- },
- {
-  "id": 3,
-  "name": "Porto Novo",
-  "size": 17,
-  "rivals": [
-   "Delegacia da Dra. Lúcia",
-   "Delegacia do Cabral"
-  ],
-  "unlock_level": 12,
-  "unlock_cost": 100000,
-  "floors": [
-   2,
-   4
-  ],
-  "palette": {
-   "ground": "#8fae6e",
-   "road": "#6f6f72",
-   "building": "#dcd6cc",
-   "roof": "#8c5a44",
-   "accent": "#3f7f9f"
+  {
+    "id": 3,
+    "name": "Porto Novo",
+    "size": 17,
+    "rivals": [
+      "Delegacia da Dra. Lúcia",
+      "Delegacia do Cabral"
+    ],
+    "unlock_level": 12,
+    "unlock_cost": 100000,
+    "floors": [
+      2,
+      4
+    ],
+    "palette": {
+      "ground": "#8fae6e",
+      "road": "#6f6f72",
+      "building": "#dcd6cc",
+      "roof": "#8c5a44",
+      "accent": "#3f7f9f"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rua do Comércio",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "id": "posto_11",
+        "kind": "posto",
+        "name": "Posto Avenida",
+        "x": 13,
+        "y": 13
+      },
+      {
+        "id": "avenida_12",
+        "kind": "avenida",
+        "name": "Avenida Principal",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "estadio_13",
+        "kind": "estadio",
+        "name": "Estádio Municipal",
+        "x": 2,
+        "y": 14
+      },
+      {
+        "id": "loja_celular_14",
+        "kind": "loja_celular",
+        "name": "Cell Center",
+        "x": 9,
+        "y": 13
+      },
+      {
+        "id": "banco_15",
+        "kind": "banco",
+        "name": "Banco do Povo",
+        "x": 11,
+        "y": 2
+      }
+    ]
   },
-  "locations": [
-   {
-    "id": "delegacia_0",
-    "kind": "delegacia",
-    "name": "Delegacia",
-    "x": 6,
-    "y": 6
-   },
-   {
-    "id": "rua_1",
-    "kind": "rua",
-    "name": "Rua do Comércio",
-    "x": 3,
-    "y": 5
-   },
-   {
-    "id": "rua_2",
-    "kind": "rua",
-    "name": "Estrada Velha",
-    "x": 9,
-    "y": 9
-   },
-   {
-    "id": "casa_3",
-    "kind": "casa",
-    "name": "Casa dos Souza",
-    "x": 2,
-    "y": 9
-   },
-   {
-    "id": "casa_4",
-    "kind": "casa",
-    "name": "Sítio Boa Vista",
-    "x": 10,
-    "y": 3
-   },
-   {
-    "id": "bar_5",
-    "kind": "bar",
-    "name": "Bar do Zé",
-    "x": 5,
-    "y": 7
-   },
-   {
-    "id": "praca_6",
-    "kind": "praca",
-    "name": "Praça da Matriz",
-    "x": 7,
-    "y": 3
-   },
-   {
-    "id": "cruzamento_7",
-    "kind": "cruzamento",
-    "name": "Cruzamento Central",
-    "x": 9,
-    "y": 6
-   },
-   {
-    "id": "estacionamento_8",
-    "kind": "estacionamento",
-    "name": "Estacionamento da Feira",
-    "x": 11,
-    "y": 10
-   },
-   {
-    "id": "supermercado_9",
-    "kind": "supermercado",
-    "name": "Mercado Bom Preço",
-    "x": 13,
-    "y": 5
-   },
-   {
-    "id": "farmacia_10",
-    "kind": "farmacia",
-    "name": "Farmácia Saúde",
-    "x": 5,
-    "y": 11
-   },
-   {
-    "id": "posto_11",
-    "kind": "posto",
-    "name": "Posto Avenida",
-    "x": 13,
-    "y": 13
-   },
-   {
-    "id": "avenida_12",
-    "kind": "avenida",
-    "name": "Avenida Principal",
-    "x": 14,
-    "y": 9
-   },
-   {
-    "id": "estadio_13",
-    "kind": "estadio",
-    "name": "Estádio Municipal",
-    "x": 2,
-    "y": 14
-   },
-   {
-    "id": "loja_celular_14",
-    "kind": "loja_celular",
-    "name": "Cell Center",
-    "x": 9,
-    "y": 13
-   },
-   {
-    "id": "banco_15",
-    "kind": "banco",
-    "name": "Banco do Povo",
-    "x": 11,
-    "y": 2
-   }
-  ]
- },
- {
-  "id": 4,
-  "name": "Nova Capital",
-  "size": 19,
-  "rivals": [
-   "Distrito Norte",
-   "Distrito Sul",
-   "Delegacia do Vasconcelos"
-  ],
-  "unlock_level": 22,
-  "unlock_cost": 1000000,
-  "floors": [
-   2,
-   5
-  ],
-  "palette": {
-   "ground": "#7f9a78",
-   "road": "#55575c",
-   "building": "#c9ced6",
-   "roof": "#5e6a7a",
-   "accent": "#2f6fbf"
+  {
+    "id": 4,
+    "name": "Nova Capital",
+    "size": 19,
+    "rivals": [
+      "Distrito Norte",
+      "Distrito Sul",
+      "Delegacia do Vasconcelos"
+    ],
+    "unlock_level": 22,
+    "unlock_cost": 1000000,
+    "floors": [
+      2,
+      5
+    ],
+    "palette": {
+      "ground": "#7f9a78",
+      "road": "#55575c",
+      "building": "#c9ced6",
+      "roof": "#5e6a7a",
+      "accent": "#2f6fbf"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rua do Comércio",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "id": "posto_11",
+        "kind": "posto",
+        "name": "Posto Avenida",
+        "x": 13,
+        "y": 13
+      },
+      {
+        "id": "avenida_12",
+        "kind": "avenida",
+        "name": "Avenida Principal",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "estadio_13",
+        "kind": "estadio",
+        "name": "Estádio Municipal",
+        "x": 2,
+        "y": 14
+      },
+      {
+        "id": "loja_celular_14",
+        "kind": "loja_celular",
+        "name": "Cell Center",
+        "x": 9,
+        "y": 13
+      },
+      {
+        "id": "banco_15",
+        "kind": "banco",
+        "name": "Banco do Povo",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "joalheria_16",
+        "kind": "joalheria",
+        "name": "Joalheria Brilho",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "id": "ferro_velho_17",
+        "kind": "ferro_velho",
+        "name": "Ferro-Velho",
+        "x": 17,
+        "y": 15
+      },
+      {
+        "id": "banco_18",
+        "kind": "banco",
+        "name": "Banco Comercial",
+        "x": 6,
+        "y": 15
+      }
+    ]
   },
-  "locations": [
-   {
-    "id": "delegacia_0",
-    "kind": "delegacia",
-    "name": "Delegacia",
-    "x": 6,
-    "y": 6
-   },
-   {
-    "id": "rua_1",
-    "kind": "rua",
-    "name": "Rua do Comércio",
-    "x": 3,
-    "y": 5
-   },
-   {
-    "id": "rua_2",
-    "kind": "rua",
-    "name": "Estrada Velha",
-    "x": 9,
-    "y": 9
-   },
-   {
-    "id": "casa_3",
-    "kind": "casa",
-    "name": "Casa dos Souza",
-    "x": 2,
-    "y": 9
-   },
-   {
-    "id": "casa_4",
-    "kind": "casa",
-    "name": "Sítio Boa Vista",
-    "x": 10,
-    "y": 3
-   },
-   {
-    "id": "bar_5",
-    "kind": "bar",
-    "name": "Bar do Zé",
-    "x": 5,
-    "y": 7
-   },
-   {
-    "id": "praca_6",
-    "kind": "praca",
-    "name": "Praça da Matriz",
-    "x": 7,
-    "y": 3
-   },
-   {
-    "id": "cruzamento_7",
-    "kind": "cruzamento",
-    "name": "Cruzamento Central",
-    "x": 9,
-    "y": 6
-   },
-   {
-    "id": "estacionamento_8",
-    "kind": "estacionamento",
-    "name": "Estacionamento da Feira",
-    "x": 11,
-    "y": 10
-   },
-   {
-    "id": "supermercado_9",
-    "kind": "supermercado",
-    "name": "Mercado Bom Preço",
-    "x": 13,
-    "y": 5
-   },
-   {
-    "id": "farmacia_10",
-    "kind": "farmacia",
-    "name": "Farmácia Saúde",
-    "x": 5,
-    "y": 11
-   },
-   {
-    "id": "posto_11",
-    "kind": "posto",
-    "name": "Posto Avenida",
-    "x": 13,
-    "y": 13
-   },
-   {
-    "id": "avenida_12",
-    "kind": "avenida",
-    "name": "Avenida Principal",
-    "x": 14,
-    "y": 9
-   },
-   {
-    "id": "estadio_13",
-    "kind": "estadio",
-    "name": "Estádio Municipal",
-    "x": 2,
-    "y": 14
-   },
-   {
-    "id": "loja_celular_14",
-    "kind": "loja_celular",
-    "name": "Cell Center",
-    "x": 9,
-    "y": 13
-   },
-   {
-    "id": "banco_15",
-    "kind": "banco",
-    "name": "Banco do Povo",
-    "x": 11,
-    "y": 2
-   },
-   {
-    "id": "joalheria_16",
-    "kind": "joalheria",
-    "name": "Joalheria Brilho",
-    "x": 15,
-    "y": 5
-   },
-   {
-    "id": "ferro_velho_17",
-    "kind": "ferro_velho",
-    "name": "Ferro-Velho",
-    "x": 17,
-    "y": 15
-   },
-   {
-    "id": "banco_18",
-    "kind": "banco",
-    "name": "Banco Comercial",
-    "x": 6,
-    "y": 15
-   }
-  ]
- },
- {
-  "id": 5,
-  "name": "Metrópole",
-  "size": 21,
-  "rivals": [
-   "Distrito Central",
-   "Distrito Leste",
-   "Distrito Oeste",
-   "Delegacia da Dra. Helena"
-  ],
-  "unlock_level": 35,
-  "unlock_cost": 10000000,
-  "floors": [
-   3,
-   7
-  ],
-  "palette": {
-   "ground": "#6d7f78",
-   "road": "#3e4045",
-   "building": "#b5bfcc",
-   "roof": "#3d4756",
-   "accent": "#1f8fcf"
+  {
+    "id": 5,
+    "name": "Metrópole",
+    "size": 21,
+    "rivals": [
+      "Distrito Central",
+      "Distrito Leste",
+      "Distrito Oeste",
+      "Delegacia da Dra. Helena"
+    ],
+    "unlock_level": 35,
+    "unlock_cost": 10000000,
+    "floors": [
+      3,
+      7
+    ],
+    "palette": {
+      "ground": "#6d7f78",
+      "road": "#3e4045",
+      "building": "#b5bfcc",
+      "roof": "#3d4756",
+      "accent": "#1f8fcf"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rua do Comércio",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "id": "posto_11",
+        "kind": "posto",
+        "name": "Posto Avenida",
+        "x": 13,
+        "y": 13
+      },
+      {
+        "id": "avenida_12",
+        "kind": "avenida",
+        "name": "Avenida Principal",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "estadio_13",
+        "kind": "estadio",
+        "name": "Estádio Municipal",
+        "x": 2,
+        "y": 14
+      },
+      {
+        "id": "loja_celular_14",
+        "kind": "loja_celular",
+        "name": "Cell Center",
+        "x": 9,
+        "y": 13
+      },
+      {
+        "id": "banco_15",
+        "kind": "banco",
+        "name": "Banco do Povo",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "joalheria_16",
+        "kind": "joalheria",
+        "name": "Joalheria Brilho",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "id": "ferro_velho_17",
+        "kind": "ferro_velho",
+        "name": "Ferro-Velho",
+        "x": 17,
+        "y": 15
+      },
+      {
+        "id": "banco_18",
+        "kind": "banco",
+        "name": "Banco Comercial",
+        "x": 6,
+        "y": 15
+      },
+      {
+        "id": "porto_19",
+        "kind": "porto",
+        "name": "Porto",
+        "x": 18,
+        "y": 17
+      },
+      {
+        "id": "presidio_20",
+        "kind": "presidio",
+        "name": "Presídio Estadual",
+        "x": 18,
+        "y": 3
+      },
+      {
+        "id": "banco_central_21",
+        "kind": "banco_central",
+        "name": "Banco Central",
+        "x": 13,
+        "y": 17
+      },
+      {
+        "id": "aeroporto_22",
+        "kind": "aeroporto",
+        "name": "Aeroporto",
+        "x": 3,
+        "y": 18
+      }
+    ]
   },
-  "locations": [
-   {
-    "id": "delegacia_0",
-    "kind": "delegacia",
-    "name": "Delegacia",
-    "x": 6,
-    "y": 6
-   },
-   {
-    "id": "rua_1",
-    "kind": "rua",
-    "name": "Rua do Comércio",
-    "x": 3,
-    "y": 5
-   },
-   {
-    "id": "rua_2",
-    "kind": "rua",
-    "name": "Estrada Velha",
-    "x": 9,
-    "y": 9
-   },
-   {
-    "id": "casa_3",
-    "kind": "casa",
-    "name": "Casa dos Souza",
-    "x": 2,
-    "y": 9
-   },
-   {
-    "id": "casa_4",
-    "kind": "casa",
-    "name": "Sítio Boa Vista",
-    "x": 10,
-    "y": 3
-   },
-   {
-    "id": "bar_5",
-    "kind": "bar",
-    "name": "Bar do Zé",
-    "x": 5,
-    "y": 7
-   },
-   {
-    "id": "praca_6",
-    "kind": "praca",
-    "name": "Praça da Matriz",
-    "x": 7,
-    "y": 3
-   },
-   {
-    "id": "cruzamento_7",
-    "kind": "cruzamento",
-    "name": "Cruzamento Central",
-    "x": 9,
-    "y": 6
-   },
-   {
-    "id": "estacionamento_8",
-    "kind": "estacionamento",
-    "name": "Estacionamento da Feira",
-    "x": 11,
-    "y": 10
-   },
-   {
-    "id": "supermercado_9",
-    "kind": "supermercado",
-    "name": "Mercado Bom Preço",
-    "x": 13,
-    "y": 5
-   },
-   {
-    "id": "farmacia_10",
-    "kind": "farmacia",
-    "name": "Farmácia Saúde",
-    "x": 5,
-    "y": 11
-   },
-   {
-    "id": "posto_11",
-    "kind": "posto",
-    "name": "Posto Avenida",
-    "x": 13,
-    "y": 13
-   },
-   {
-    "id": "avenida_12",
-    "kind": "avenida",
-    "name": "Avenida Principal",
-    "x": 14,
-    "y": 9
-   },
-   {
-    "id": "estadio_13",
-    "kind": "estadio",
-    "name": "Estádio Municipal",
-    "x": 2,
-    "y": 14
-   },
-   {
-    "id": "loja_celular_14",
-    "kind": "loja_celular",
-    "name": "Cell Center",
-    "x": 9,
-    "y": 13
-   },
-   {
-    "id": "banco_15",
-    "kind": "banco",
-    "name": "Banco do Povo",
-    "x": 11,
-    "y": 2
-   },
-   {
-    "id": "joalheria_16",
-    "kind": "joalheria",
-    "name": "Joalheria Brilho",
-    "x": 15,
-    "y": 5
-   },
-   {
-    "id": "ferro_velho_17",
-    "kind": "ferro_velho",
-    "name": "Ferro-Velho",
-    "x": 17,
-    "y": 15
-   },
-   {
-    "id": "banco_18",
-    "kind": "banco",
-    "name": "Banco Comercial",
-    "x": 6,
-    "y": 15
-   },
-   {
-    "id": "porto_19",
-    "kind": "porto",
-    "name": "Porto",
-    "x": 18,
-    "y": 17
-   },
-   {
-    "id": "presidio_20",
-    "kind": "presidio",
-    "name": "Presídio Estadual",
-    "x": 18,
-    "y": 3
-   },
-   {
-    "id": "banco_central_21",
-    "kind": "banco_central",
-    "name": "Banco Central",
-    "x": 13,
-    "y": 17
-   },
-   {
-    "id": "aeroporto_22",
-    "kind": "aeroporto",
-    "name": "Aeroporto",
-    "x": 3,
-    "y": 18
-   }
-  ]
- }
+  {
+    "id": 6,
+    "name": "Porto Azul",
+    "size": 23,
+    "rivals": [
+      "Capitania Marítima",
+      "Delegacia da Orla",
+      "Delegacia do Dr. Neves"
+    ],
+    "unlock_level": 42,
+    "unlock_cost": 30000000,
+    "floors": [
+      2,
+      5
+    ],
+    "palette": {
+      "ground": "#7fb5c9",
+      "road": "#3e4045",
+      "building": "#e9e2cf",
+      "roof": "#c2603f",
+      "accent": "#1fa0cf"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Avenida Beira-Mar",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "id": "posto_11",
+        "kind": "posto",
+        "name": "Posto Avenida",
+        "x": 13,
+        "y": 13
+      },
+      {
+        "id": "avenida_12",
+        "kind": "avenida",
+        "name": "Avenida Principal",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "estadio_13",
+        "kind": "estadio",
+        "name": "Estádio Municipal",
+        "x": 2,
+        "y": 14
+      },
+      {
+        "id": "loja_celular_14",
+        "kind": "loja_celular",
+        "name": "Cell Center",
+        "x": 9,
+        "y": 13
+      },
+      {
+        "id": "banco_15",
+        "kind": "banco",
+        "name": "Banco do Povo",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "joalheria_16",
+        "kind": "joalheria",
+        "name": "Joalheria Brilho",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "id": "ferro_velho_17",
+        "kind": "ferro_velho",
+        "name": "Ferro-Velho",
+        "x": 17,
+        "y": 15
+      },
+      {
+        "id": "banco_18",
+        "kind": "banco",
+        "name": "Banco Comercial",
+        "x": 6,
+        "y": 15
+      },
+      {
+        "id": "porto_19",
+        "kind": "porto",
+        "name": "Porto Azul",
+        "x": 18,
+        "y": 17
+      },
+      {
+        "id": "presidio_20",
+        "kind": "presidio",
+        "name": "Presídio Estadual",
+        "x": 18,
+        "y": 3
+      },
+      {
+        "id": "banco_central_21",
+        "kind": "banco_central",
+        "name": "Banco do Litoral",
+        "x": 13,
+        "y": 17
+      },
+      {
+        "id": "aeroporto_22",
+        "kind": "aeroporto",
+        "name": "Aeroporto da Orla",
+        "x": 3,
+        "y": 18
+      },
+      {
+        "id": "praia_23",
+        "kind": "praia",
+        "name": "Praia Grande",
+        "x": 6,
+        "y": 19
+      },
+      {
+        "id": "praia_24",
+        "kind": "praia",
+        "name": "Praia do Farol",
+        "x": 14,
+        "y": 19
+      },
+      {
+        "id": "porto_25",
+        "kind": "porto",
+        "name": "Marina Azul",
+        "x": 18,
+        "y": 19
+      },
+      {
+        "id": "bar_26",
+        "kind": "bar",
+        "name": "Quiosque do Tião",
+        "x": 10,
+        "y": 19
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Fronteira Sul",
+    "size": 22,
+    "rivals": [
+      "Delegacia Federal",
+      "Batalhão de Fronteira",
+      "Delegacia da Dra. Inês",
+      "Distrito Rural"
+    ],
+    "unlock_level": 50,
+    "unlock_cost": 80000000,
+    "floors": [
+      1,
+      4
+    ],
+    "palette": {
+      "ground": "#a89a6b",
+      "road": "#4a4a42",
+      "building": "#d8c9a8",
+      "roof": "#8a5a3a",
+      "accent": "#6f8a3a"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rodovia BR-190",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "id": "posto_11",
+        "kind": "posto",
+        "name": "Posto Avenida",
+        "x": 13,
+        "y": 13
+      },
+      {
+        "id": "avenida_12",
+        "kind": "avenida",
+        "name": "Avenida Principal",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "estadio_13",
+        "kind": "estadio",
+        "name": "Estádio Municipal",
+        "x": 2,
+        "y": 14
+      },
+      {
+        "id": "loja_celular_14",
+        "kind": "loja_celular",
+        "name": "Cell Center",
+        "x": 9,
+        "y": 13
+      },
+      {
+        "id": "banco_15",
+        "kind": "banco",
+        "name": "Banco do Povo",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "joalheria_16",
+        "kind": "joalheria",
+        "name": "Joalheria Brilho",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "id": "ferro_velho_17",
+        "kind": "ferro_velho",
+        "name": "Ferro-Velho",
+        "x": 17,
+        "y": 15
+      },
+      {
+        "id": "banco_18",
+        "kind": "banco",
+        "name": "Banco Comercial",
+        "x": 6,
+        "y": 15
+      },
+      {
+        "id": "porto_19",
+        "kind": "porto",
+        "name": "Porto Seco",
+        "x": 18,
+        "y": 17
+      },
+      {
+        "id": "presidio_20",
+        "kind": "presidio",
+        "name": "Penitenciária da Fronteira",
+        "x": 18,
+        "y": 3
+      },
+      {
+        "id": "banco_central_21",
+        "kind": "banco_central",
+        "name": "Banco Central",
+        "x": 13,
+        "y": 17
+      },
+      {
+        "id": "aeroporto_22",
+        "kind": "aeroporto",
+        "name": "Aeroporto",
+        "x": 3,
+        "y": 18
+      },
+      {
+        "id": "aduana_23",
+        "kind": "aduana",
+        "name": "Posto Aduaneiro",
+        "x": 21,
+        "y": 10
+      },
+      {
+        "id": "aduana_24",
+        "kind": "aduana",
+        "name": "Ponte da Divisa",
+        "x": 21,
+        "y": 18
+      },
+      {
+        "id": "ferro_velho_25",
+        "kind": "ferro_velho",
+        "name": "Galpão Abandonado",
+        "x": 19,
+        "y": 10
+      },
+      {
+        "id": "casa_26",
+        "kind": "casa",
+        "name": "Fazenda São Jorge",
+        "x": 19,
+        "y": 19
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Capital Federal",
+    "size": 25,
+    "rivals": [
+      "Polícia do Planalto",
+      "Distrito Federal Norte",
+      "Distrito Federal Sul",
+      "Delegacia do Dr. Almeida",
+      "Comando Central"
+    ],
+    "unlock_level": 60,
+    "unlock_cost": 250000000,
+    "floors": [
+      4,
+      8
+    ],
+    "palette": {
+      "ground": "#7a8a88",
+      "road": "#3a3c40",
+      "building": "#c9d1da",
+      "roof": "#3d4756",
+      "accent": "#2f6fcf"
+    },
+    "locations": [
+      {
+        "id": "delegacia_0",
+        "kind": "delegacia",
+        "name": "Delegacia",
+        "x": 6,
+        "y": 6
+      },
+      {
+        "id": "rua_1",
+        "kind": "rua",
+        "name": "Rua do Comércio",
+        "x": 3,
+        "y": 5
+      },
+      {
+        "id": "rua_2",
+        "kind": "rua",
+        "name": "Estrada Velha",
+        "x": 9,
+        "y": 9
+      },
+      {
+        "id": "casa_3",
+        "kind": "casa",
+        "name": "Casa dos Souza",
+        "x": 2,
+        "y": 9
+      },
+      {
+        "id": "casa_4",
+        "kind": "casa",
+        "name": "Sítio Boa Vista",
+        "x": 10,
+        "y": 3
+      },
+      {
+        "id": "bar_5",
+        "kind": "bar",
+        "name": "Bar do Zé",
+        "x": 5,
+        "y": 7
+      },
+      {
+        "id": "praca_6",
+        "kind": "praca",
+        "name": "Praça da Matriz",
+        "x": 7,
+        "y": 3
+      },
+      {
+        "id": "cruzamento_7",
+        "kind": "cruzamento",
+        "name": "Cruzamento Central",
+        "x": 9,
+        "y": 6
+      },
+      {
+        "id": "estacionamento_8",
+        "kind": "estacionamento",
+        "name": "Estacionamento da Feira",
+        "x": 11,
+        "y": 10
+      },
+      {
+        "id": "supermercado_9",
+        "kind": "supermercado",
+        "name": "Mercado Bom Preço",
+        "x": 13,
+        "y": 5
+      },
+      {
+        "id": "farmacia_10",
+        "kind": "farmacia",
+        "name": "Farmácia Saúde",
+        "x": 5,
+        "y": 11
+      },
+      {
+        "id": "posto_11",
+        "kind": "posto",
+        "name": "Posto Avenida",
+        "x": 13,
+        "y": 13
+      },
+      {
+        "id": "avenida_12",
+        "kind": "avenida",
+        "name": "Avenida Principal",
+        "x": 14,
+        "y": 9
+      },
+      {
+        "id": "estadio_13",
+        "kind": "estadio",
+        "name": "Estádio Municipal",
+        "x": 2,
+        "y": 14
+      },
+      {
+        "id": "loja_celular_14",
+        "kind": "loja_celular",
+        "name": "Cell Center",
+        "x": 9,
+        "y": 13
+      },
+      {
+        "id": "banco_15",
+        "kind": "banco",
+        "name": "Banco do Povo",
+        "x": 11,
+        "y": 2
+      },
+      {
+        "id": "joalheria_16",
+        "kind": "joalheria",
+        "name": "Joalheria Brilho",
+        "x": 15,
+        "y": 5
+      },
+      {
+        "id": "ferro_velho_17",
+        "kind": "ferro_velho",
+        "name": "Ferro-Velho",
+        "x": 17,
+        "y": 15
+      },
+      {
+        "id": "banco_18",
+        "kind": "banco",
+        "name": "Banco Comercial",
+        "x": 6,
+        "y": 15
+      },
+      {
+        "id": "porto_19",
+        "kind": "porto",
+        "name": "Porto",
+        "x": 18,
+        "y": 17
+      },
+      {
+        "id": "presidio_20",
+        "kind": "presidio",
+        "name": "Presídio Federal",
+        "x": 18,
+        "y": 3
+      },
+      {
+        "id": "banco_central_21",
+        "kind": "banco_central",
+        "name": "Banco Central do Brasil",
+        "x": 13,
+        "y": 17
+      },
+      {
+        "id": "aeroporto_22",
+        "kind": "aeroporto",
+        "name": "Aeroporto Internacional",
+        "x": 3,
+        "y": 18
+      },
+      {
+        "id": "museu_23",
+        "kind": "museu",
+        "name": "Museu Nacional",
+        "x": 22,
+        "y": 5
+      },
+      {
+        "id": "embaixada_24",
+        "kind": "embaixada",
+        "name": "Embaixada Real",
+        "x": 22,
+        "y": 13
+      },
+      {
+        "id": "praca_25",
+        "kind": "praca",
+        "name": "Esplanada",
+        "x": 21,
+        "y": 21
+      },
+      {
+        "id": "banco_central_26",
+        "kind": "banco_central",
+        "name": "Tesouro Nacional",
+        "x": 15,
+        "y": 22
+      },
+      {
+        "id": "palacio_27",
+        "kind": "palacio",
+        "name": "Palácio do Governo",
+        "x": 10,
+        "y": 22
+      },
+      {
+        "id": "aduana_99",
+        "kind": "aduana",
+        "name": "Terminal de Cargas",
+        "x": 22,
+        "y": 18
+      }
+    ]
+  }
 ]

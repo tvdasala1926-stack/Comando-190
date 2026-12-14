@@ -2,7 +2,7 @@ class_name Calls
 extends RefCounted
 ## Texto da ligação 190 e trotes com pistas (mais sutis nas cidades grandes).
 
-const PRANK_CHANCE := {1: 0.08, 2: 0.10, 3: 0.12, 4: 0.14, 5: 0.16}
+const PRANK_CHANCE := {1: 0.08, 2: 0.10, 3: 0.12, 4: 0.14, 5: 0.16, 6: 0.17, 7: 0.18, 8: 0.20}
 const PRANK_REWARD := 0.5      # fração do pagamento ao descobrir o trote
 
 static func tier(city_id: int) -> int:

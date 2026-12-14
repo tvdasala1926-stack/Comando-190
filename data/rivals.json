@@ -49,6 +49,66 @@
    "chief": "Comandante Duarte",
    "female": false,
    "style": "piadista"
+  },
+  "Capitania Marítima": {
+   "chief": "Comandante Marina",
+   "female": true,
+   "style": "fina"
+  },
+  "Delegacia da Orla": {
+   "chief": "Delegado Praieiro",
+   "female": false,
+   "style": "piadista"
+  },
+  "Delegacia do Dr. Neves": {
+   "chief": "Dr. Neves",
+   "female": false,
+   "style": "bravo"
+  },
+  "Delegacia Federal": {
+   "chief": "Delegada Federal Ana",
+   "female": true,
+   "style": "fina"
+  },
+  "Batalhão de Fronteira": {
+   "chief": "Coronel Bento",
+   "female": false,
+   "style": "bravo"
+  },
+  "Delegacia da Dra. Inês": {
+   "chief": "Dra. Inês",
+   "female": true,
+   "style": "bravo"
+  },
+  "Distrito Rural": {
+   "chief": "Delegado Zé Lima",
+   "female": false,
+   "style": "piadista"
+  },
+  "Polícia do Planalto": {
+   "chief": "Comandante Prado",
+   "female": false,
+   "style": "fina"
+  },
+  "Distrito Federal Norte": {
+   "chief": "Comandante Tânia",
+   "female": true,
+   "style": "bravo"
+  },
+  "Distrito Federal Sul": {
+   "chief": "Comandante Lopes",
+   "female": false,
+   "style": "piadista"
+  },
+  "Delegacia do Dr. Almeida": {
+   "chief": "Dr. Almeida",
+   "female": false,
+   "style": "fina"
+  },
+  "Comando Central": {
+   "chief": "General Rocha",
+   "female": false,
+   "style": "bravo"
   }
  },
  "taunts": {

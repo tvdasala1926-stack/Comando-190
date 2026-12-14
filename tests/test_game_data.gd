@@ -5,8 +5,8 @@ var data: GameData
 func before_each() -> void:
 	data = GameData.load_default()
 
-func test_cinco_cidades() -> void:
-	assert_eq(data.cities.size(), 5)
+func test_oito_cidades() -> void:
+	assert_eq(data.cities.size(), 8)
 	assert_eq(data.city(1).rivals.size(), 0)
 	assert_eq(data.city(2).rivals.size(), 1)
 	assert_eq(data.city(5).rivals.size(), 4)

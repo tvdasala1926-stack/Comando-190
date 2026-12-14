@@ -7,9 +7,10 @@ const ROAD_EVERY := 4
 ## Locais sem prédio: o que vai no chão.
 const OPEN_KINDS := {
 	"rua": "side", "avenida": "side", "cruzamento": "side", "praca": "fountain",
-	"estacionamento": "asphalt", "aeroporto": "lot", "ferro_velho": "dirt",
+	"estacionamento": "asphalt", "aeroporto": "lot", "ferro_velho": "dirt", "praia": "dirt",
 }
-const TALL_KINDS := {"banco_central": 1.0, "banco": 0.5, "delegacia": 0.3}
+const COAST_CITIES := [6]      # cidades com mar no fundo do mapa
+const TALL_KINDS := {"banco_central": 1.0, "banco": 0.5, "delegacia": 0.3, "palacio": 0.7, "museu": 0.4, "embaixada": 0.5}
 
 static func is_road(x: int, y: int) -> bool:
 	return x % ROAD_EVERY == 0 or y % ROAD_EVERY == 0
@@ -40,6 +41,8 @@ static func build(city: Dictionary) -> Dictionary:
 					elif t == "road_y" and (y % ROAD_EVERY == 1 or y % ROAD_EVERY == 3) and _h(city.id, x, y, 1) % 3 == 0:
 						t = "walk_y"
 				_set_ground(cell, cat, style + "_" + t)
+			elif int(city.id) in COAST_CITIES and y >= n - 2 and not locs.has(key):
+				_set_ground(cell, cat, "city_water")
 			elif locs.has(key):
 				_location(cell, cat, city, locs[key], style, lo, hi)
 			else:

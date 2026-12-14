@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var gs := GameState.new(game.data, 5)
 	gs.reset_clock(Time.get_unix_time_from_system())
 	gs.money = 999999999
-	gs.level = 50
+	gs.level = 99
 	gs.open_station(city)
 	var occs: Array = game.data.occurrences_for_city(city)
 	for i in mini(3, occs.size()):
