@@ -1,0 +1,251 @@
+{
+ "ground": {
+  "city_side": {
+   "path": "tiles/city/side.png",
+   "anchor_y": 32
+  },
+  "city_road_x": {
+   "path": "tiles/city/road_x.png",
+   "anchor_y": 32
+  },
+  "city_road_y": {
+   "path": "tiles/city/road_y.png",
+   "anchor_y": 32
+  },
+  "city_cross": {
+   "path": "tiles/city/cross.png",
+   "anchor_y": 32
+  },
+  "city_walk_x": {
+   "path": "tiles/city/walk_x.png",
+   "anchor_y": 32
+  },
+  "city_walk_y": {
+   "path": "tiles/city/walk_y.png",
+   "anchor_y": 33
+  },
+  "city_park": {
+   "path": "tiles/city/park.png",
+   "anchor_y": 33
+  },
+  "city_fountain": {
+   "path": "tiles/city/fountain.png",
+   "anchor_y": 32
+  },
+  "city_asphalt": {
+   "path": "tiles/city/asphalt.png",
+   "anchor_y": 33
+  },
+  "city_water": {
+   "path": "tiles/city/water.png",
+   "anchor_y": 32
+  },
+  "city_wall_a": {
+   "path": "tiles/city/wall_a.png",
+   "anchor_y": 5
+  },
+  "city_wall_b": {
+   "path": "tiles/city/wall_b.png",
+   "anchor_y": 32
+  },
+  "city_lot": {
+   "path": "tiles/city/lot.png",
+   "anchor_y": 33
+  },
+  "land_grass": {
+   "path": "tiles/land/grass.png",
+   "anchor_y": 33
+  },
+  "land_grass2": {
+   "path": "tiles/land/grass2.png",
+   "anchor_y": 33
+  },
+  "land_dirt": {
+   "path": "tiles/land/dirt.png",
+   "anchor_y": 33
+  },
+  "land_road_x": {
+   "path": "tiles/land/road_x.png",
+   "anchor_y": 33
+  },
+  "land_road_y": {
+   "path": "tiles/land/road_y.png",
+   "anchor_y": 33
+  },
+  "land_cross": {
+   "path": "tiles/land/cross.png",
+   "anchor_y": 33
+  }
+ },
+ "bases": [
+  "buildings/b001.png",
+  "buildings/b002.png",
+  "buildings/b003.png",
+  "buildings/b009.png",
+  "buildings/b010.png",
+  "buildings/b014.png",
+  "buildings/b017.png",
+  "buildings/b021.png",
+  "buildings/b022.png",
+  "buildings/b025.png",
+  "buildings/b026.png",
+  "buildings/b029.png",
+  "buildings/b030.png",
+  "buildings/b033.png",
+  "buildings/b034.png",
+  "buildings/b036.png",
+  "buildings/b037.png",
+  "buildings/b046.png",
+  "buildings/b092.png",
+  "buildings/b099.png",
+  "buildings/b106.png",
+  "buildings/b107.png",
+  "buildings/b113.png",
+  "buildings/b114.png",
+  "buildings/b115.png",
+  "buildings/b117.png",
+  "buildings/b122.png",
+  "buildings/b123.png",
+  "buildings/b124.png",
+  "buildings/b125.png"
+ ],
+ "special_bases": {
+  "delegacia": "buildings/b040.png",
+  "bar": "buildings/b018.png",
+  "supermercado": "buildings/b100.png",
+  "farmacia": "buildings/b020.png",
+  "loja_celular": "buildings/b109.png",
+  "banco": "buildings/b092.png",
+  "banco_central": "buildings/b122.png",
+  "joalheria": "buildings/b012.png",
+  "posto": "buildings/b004.png",
+  "casa": "buildings/b021.png",
+  "presidio": "buildings/b085.png",
+  "porto": "buildings/b093.png",
+  "estadio": "buildings/b026.png"
+ },
+ "floors": [
+  "buildings/f000.png",
+  "buildings/f007.png",
+  "buildings/f008.png",
+  "buildings/f015.png",
+  "buildings/f016.png",
+  "buildings/f023.png",
+  "buildings/f024.png",
+  "buildings/f031.png",
+  "buildings/f032.png",
+  "buildings/f038.png",
+  "buildings/f039.png",
+  "buildings/f043.png",
+  "buildings/f044.png",
+  "buildings/f045.png",
+  "buildings/f047.png",
+  "buildings/f048.png",
+  "buildings/f049.png",
+  "buildings/f050.png",
+  "buildings/f051.png",
+  "buildings/f052.png",
+  "buildings/f053.png",
+  "buildings/f054.png",
+  "buildings/f055.png",
+  "buildings/f056.png"
+ ],
+ "roofs": [
+  "buildings/r062.png",
+  "buildings/r065.png",
+  "buildings/r066.png",
+  "buildings/r069.png",
+  "buildings/r070.png",
+  "buildings/r074.png",
+  "buildings/r075.png"
+ ],
+ "police": {
+  "N": "vehicles/police_N.png",
+  "NE": "vehicles/police_NE.png",
+  "E": "vehicles/police_E.png",
+  "SE": "vehicles/police_SE.png",
+  "S": "vehicles/police_S.png",
+  "SW": "vehicles/police_SW.png",
+  "W": "vehicles/police_W.png",
+  "NW": "vehicles/police_NW.png"
+ },
+ "civil": {
+  "sedan": {
+   "N": "vehicles/sedan_N.png",
+   "NE": "vehicles/sedan_NE.png",
+   "E": "vehicles/sedan_E.png",
+   "SE": "vehicles/sedan_SE.png",
+   "S": "vehicles/sedan_S.png",
+   "SW": "vehicles/sedan_SW.png",
+   "W": "vehicles/sedan_W.png",
+   "NW": "vehicles/sedan_NW.png"
+  },
+  "taxi": {
+   "N": "vehicles/taxi_N.png",
+   "NE": "vehicles/taxi_NE.png",
+   "E": "vehicles/taxi_E.png",
+   "SE": "vehicles/taxi_SE.png",
+   "S": "vehicles/taxi_S.png",
+   "SW": "vehicles/taxi_SW.png",
+   "W": "vehicles/taxi_W.png",
+   "NW": "vehicles/taxi_NW.png"
+  },
+  "suv": {
+   "N": "vehicles/suv_N.png",
+   "NE": "vehicles/suv_NE.png",
+   "E": "vehicles/suv_E.png",
+   "SE": "vehicles/suv_SE.png",
+   "S": "vehicles/suv_S.png",
+   "SW": "vehicles/suv_SW.png",
+   "W": "vehicles/suv_W.png",
+   "NW": "vehicles/suv_NW.png"
+  },
+  "van": {
+   "N": "vehicles/van_N.png",
+   "NE": "vehicles/van_NE.png",
+   "E": "vehicles/van_E.png",
+   "SE": "vehicles/van_SE.png",
+   "S": "vehicles/van_S.png",
+   "SW": "vehicles/van_SW.png",
+   "W": "vehicles/van_W.png",
+   "NW": "vehicles/van_NW.png"
+  },
+  "hatchbackSports": {
+   "N": "vehicles/hatchbackSports_N.png",
+   "NE": "vehicles/hatchbackSports_NE.png",
+   "E": "vehicles/hatchbackSports_E.png",
+   "SE": "vehicles/hatchbackSports_SE.png",
+   "S": "vehicles/hatchbackSports_S.png",
+   "SW": "vehicles/hatchbackSports_SW.png",
+   "W": "vehicles/hatchbackSports_W.png",
+   "NW": "vehicles/hatchbackSports_NW.png"
+  },
+  "truck": {
+   "N": "vehicles/truck_N.png",
+   "NE": "vehicles/truck_NE.png",
+   "E": "vehicles/truck_E.png",
+   "SE": "vehicles/truck_SE.png",
+   "S": "vehicles/truck_S.png",
+   "SW": "vehicles/truck_SW.png",
+   "W": "vehicles/truck_W.png",
+   "NW": "vehicles/truck_NW.png"
+  },
+  "ambulance": {
+   "N": "vehicles/ambulance_N.png",
+   "NE": "vehicles/ambulance_NE.png",
+   "E": "vehicles/ambulance_E.png",
+   "SE": "vehicles/ambulance_SE.png",
+   "S": "vehicles/ambulance_S.png",
+   "SW": "vehicles/ambulance_SW.png",
+   "W": "vehicles/ambulance_W.png",
+   "NW": "vehicles/ambulance_NW.png"
+  }
+ },
+ "props": {
+  "bench_a": "props/bench_a.png",
+  "bench_b": "props/bench_b.png",
+  "lamp_a": "props/lamp_a.png",
+  "lamp_b": "props/lamp_b.png",
+  "tree": "props/tree.png"
+ }
+}
