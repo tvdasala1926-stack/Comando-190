@@ -1,0 +1,60 @@
+[
+ {
+  "id": "alojamento",
+  "name": "Alojamento",
+  "max_level": 10,
+  "costs": [
+   400,
+   1500,
+   5000,
+   15000,
+   40000,
+   100000,
+   250000,
+   600000,
+   1500000,
+   4000000
+  ],
+  "effect_per_level": 4,
+  "desc": "+4 vagas de policiais"
+ },
+ {
+  "id": "garagem",
+  "name": "Garagem",
+  "max_level": 10,
+  "costs": [
+   500,
+   1800,
+   6000,
+   18000,
+   50000,
+   120000,
+   300000,
+   700000,
+   1800000,
+   5000000
+  ],
+  "effect_per_level": 2,
+  "desc": "+2 vagas de veículos"
+ },
+ {
+  "id": "heliponto",
+  "name": "Heliponto",
+  "max_level": 1,
+  "costs": [
+   50000
+  ],
+  "effect_per_level": 1,
+  "desc": "Libera helicóptero"
+ },
+ {
+  "id": "hangar",
+  "name": "Hangar",
+  "max_level": 1,
+  "costs": [
+   500000
+  ],
+  "effect_per_level": 1,
+  "desc": "Libera avião e piloto"
+ }
+]

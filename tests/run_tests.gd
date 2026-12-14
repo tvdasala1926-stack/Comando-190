@@ -18,6 +18,10 @@ func _initialize() -> void:
 		if filter != "" and not f.contains(filter):
 			continue
 		var script: GDScript = load("res://tests/" + f)
+		if script == null or not script.can_instantiate():
+			failed += 1
+			print("FAIL %s (não compilou)" % f)
+			continue
 		for m in script.get_script_method_list():
 			var name: String = m["name"]
 			if not name.begins_with("test_"):

@@ -1,0 +1,431 @@
+[
+ {
+  "id": "carro_mal_estacionado",
+  "name": "Carro mal estacionado",
+  "size": "P",
+  "required": {
+   "P": 1,
+   "V": 1
+  },
+  "location_kind": "rua",
+  "rarity": {
+   "1": "comum",
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 40,
+  "reward_xp": 5
+ },
+ {
+  "id": "som_alto",
+  "name": "Som alto",
+  "size": "P",
+  "required": {
+   "P": 1,
+   "V": 1
+  },
+  "location_kind": "casa",
+  "rarity": {
+   "1": "comum",
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 40,
+  "reward_xp": 5
+ },
+ {
+  "id": "briga_bar",
+  "name": "Briga de bar",
+  "size": "P",
+  "required": {
+   "P": 2,
+   "V": 1
+  },
+  "location_kind": "bar",
+  "rarity": {
+   "1": "comum",
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 70,
+  "reward_xp": 8
+ },
+ {
+  "id": "briga_rua",
+  "name": "Briga de rua",
+  "size": "P",
+  "required": {
+   "P": 2,
+   "V": 1
+  },
+  "location_kind": "rua",
+  "rarity": {
+   "1": "comum",
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 70,
+  "reward_xp": 8
+ },
+ {
+  "id": "furto_bicicleta",
+  "name": "Furto de bicicleta",
+  "size": "P",
+  "required": {
+   "P": 1,
+   "M": 1
+  },
+  "location_kind": "praca",
+  "rarity": {
+   "1": "incomum",
+   "2": "incomum",
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 90,
+  "reward_xp": 10
+ },
+ {
+  "id": "animal_solto",
+  "name": "Animal solto na pista",
+  "size": "P",
+  "required": {
+   "P": 1,
+   "V": 1
+  },
+  "location_kind": "rua",
+  "rarity": {
+   "1": "incomum",
+   "2": "incomum",
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 60,
+  "reward_xp": 8
+ },
+ {
+  "id": "acidente_transito",
+  "name": "Acidente de trânsito",
+  "size": "M",
+  "required": {
+   "P": 2,
+   "V": 2
+  },
+  "location_kind": "cruzamento",
+  "rarity": {
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 180,
+  "reward_xp": 18
+ },
+ {
+  "id": "vandalismo",
+  "name": "Vandalismo",
+  "size": "P",
+  "required": {
+   "P": 2,
+   "V": 1
+  },
+  "location_kind": "praca",
+  "rarity": {
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 110,
+  "reward_xp": 12
+ },
+ {
+  "id": "furto_carro",
+  "name": "Furto de carro",
+  "size": "M",
+  "required": {
+   "P": 2,
+   "V": 2
+  },
+  "location_kind": "estacionamento",
+  "rarity": {
+   "2": "comum",
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 200,
+  "reward_xp": 20
+ },
+ {
+  "id": "roubo_supermercado",
+  "name": "Roubo a supermercado",
+  "size": "M",
+  "required": {
+   "P": 3,
+   "V": 3
+  },
+  "location_kind": "supermercado",
+  "rarity": {
+   "2": "incomum",
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 350,
+  "reward_xp": 30
+ },
+ {
+  "id": "roubo_farmacia",
+  "name": "Roubo a farmácia",
+  "size": "M",
+  "required": {
+   "P": 3,
+   "V": 2
+  },
+  "location_kind": "farmacia",
+  "rarity": {
+   "2": "incomum",
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 320,
+  "reward_xp": 28
+ },
+ {
+  "id": "assalto_posto",
+  "name": "Assalto a posto",
+  "size": "M",
+  "required": {
+   "P": 4,
+   "V": 3
+  },
+  "location_kind": "posto",
+  "rarity": {
+   "3": "comum",
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 600,
+  "reward_xp": 45
+ },
+ {
+  "id": "perseguicao",
+  "name": "Perseguição",
+  "size": "M",
+  "required": {
+   "P": 2,
+   "VR": 2
+  },
+  "location_kind": "avenida",
+  "rarity": {
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 700,
+  "reward_xp": 50
+ },
+ {
+  "id": "briga_torcida",
+  "name": "Briga de torcida",
+  "size": "G",
+  "required": {
+   "P": 8,
+   "V": 4
+  },
+  "location_kind": "estadio",
+  "rarity": {
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 1500,
+  "reward_xp": 90
+ },
+ {
+  "id": "roubo_loja_celular",
+  "name": "Roubo a loja de celular",
+  "size": "M",
+  "required": {
+   "P": 4,
+   "V": 3
+  },
+  "location_kind": "loja_celular",
+  "rarity": {
+   "3": "incomum",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 650,
+  "reward_xp": 48
+ },
+ {
+  "id": "roubo_banco_pequeno",
+  "name": "Roubo a banco pequeno",
+  "size": "G",
+  "required": {
+   "P": 6,
+   "T": 2,
+   "V": 5
+  },
+  "location_kind": "banco",
+  "rarity": {
+   "3": "rara",
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 4000,
+  "reward_xp": 200
+ },
+ {
+  "id": "assalto_joalheria",
+  "name": "Assalto a joalheria",
+  "size": "G",
+  "required": {
+   "P": 6,
+   "T": 2,
+   "V": 4
+  },
+  "location_kind": "joalheria",
+  "rarity": {
+   "4": "comum",
+   "5": "comum"
+  },
+  "reward_money": 5000,
+  "reward_xp": 240
+ },
+ {
+  "id": "roubo_carro_forte",
+  "name": "Roubo a carro-forte",
+  "size": "G",
+  "required": {
+   "P": 4,
+   "T": 4,
+   "V": 4,
+   "B": 2
+  },
+  "location_kind": "avenida",
+  "rarity": {
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 9000,
+  "reward_xp": 380
+ },
+ {
+  "id": "desmanche",
+  "name": "Desmanche de carros",
+  "size": "G",
+  "required": {
+   "P": 6,
+   "V": 4,
+   "H": 1
+  },
+  "location_kind": "ferro_velho",
+  "rarity": {
+   "4": "incomum",
+   "5": "incomum"
+  },
+  "reward_money": 8000,
+  "reward_xp": 350
+ },
+ {
+  "id": "sequestro",
+  "name": "Sequestro",
+  "size": "Gig",
+  "required": {
+   "P": 4,
+   "T": 4,
+   "N": 1,
+   "V": 4,
+   "H": 1
+  },
+  "location_kind": "casa",
+  "rarity": {
+   "4": "rara",
+   "5": "incomum"
+  },
+  "reward_money": 25000,
+  "reward_xp": 900
+ },
+ {
+  "id": "trafico_porto",
+  "name": "Tráfico no porto",
+  "size": "G",
+  "required": {
+   "P": 8,
+   "T": 4,
+   "V": 4,
+   "H": 1
+  },
+  "location_kind": "porto",
+  "rarity": {
+   "5": "incomum"
+  },
+  "reward_money": 30000,
+  "reward_xp": 1000
+ },
+ {
+  "id": "rebeliao_presidio",
+  "name": "Rebelião em presídio",
+  "size": "Gig",
+  "required": {
+   "P": 20,
+   "T": 8,
+   "B": 4
+  },
+  "location_kind": "presidio",
+  "rarity": {
+   "5": "rara"
+  },
+  "reward_money": 80000,
+  "reward_xp": 2500
+ },
+ {
+  "id": "roubo_banco_grande",
+  "name": "Roubo a banco grande",
+  "size": "Gig",
+  "required": {
+   "P": 15,
+   "T": 5,
+   "V": 10,
+   "B": 2,
+   "H": 1
+  },
+  "location_kind": "banco_central",
+  "rarity": {
+   "5": "muito_rara"
+  },
+  "reward_money": 200000,
+  "reward_xp": 5000
+ },
+ {
+  "id": "fuga_aviao",
+  "name": "Fuga de avião",
+  "size": "Gig",
+  "required": {
+   "T": 4,
+   "Pi": 1,
+   "A": 1,
+   "H": 1
+  },
+  "location_kind": "aeroporto",
+  "rarity": {
+   "5": "muito_rara"
+  },
+  "reward_money": 250000,
+  "reward_xp": 6000
+ }
+]
