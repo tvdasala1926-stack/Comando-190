@@ -67,7 +67,7 @@ jobs:
         run: |
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/comando-190.apk
+          godot --headless --path . --install-android-build-template --export-debug "Android" build/comando-190.apk
           ls -la build
           test -s build/comando-190.apk
 

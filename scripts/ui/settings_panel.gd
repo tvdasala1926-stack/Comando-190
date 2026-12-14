@@ -13,6 +13,9 @@ func _build() -> void:
 	card("Efeitos sonoros", "Sirene, buzina, cliques, briga", "Ligados" if sfx.sound_on else "Desligados", true,
 		func(): sfx.set_sound(not sfx.sound_on); refresh())
 
+	var nt = get_node("/root/Notifier")
+	card("Notificações no celular", "Avisa quando a equipe volta e quando a cidade precisa de você", "Ligadas" if nt.enabled else "Desligadas", true,
+		func(): nt.set_enabled(not nt.enabled); refresh())
 	_shop("paint", "Pintura das viaturas")
 	_shop("uniform", "Uniforme da sua delegacia")
 
