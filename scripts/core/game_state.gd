@@ -555,7 +555,7 @@ func _spawn(cid: int, now: float) -> Array:
 	if rng.randf() < rep.player_share():
 		var in_city := 0
 		for o in active:
-			if o.city_id == cid:
+			if o.city_id == cid and not o.dispatched:
 				in_city += 1
 		if in_city >= OccurrenceSpawner.MAX_ACTIVE:
 			return []

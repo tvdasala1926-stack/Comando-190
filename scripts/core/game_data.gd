@@ -42,6 +42,9 @@ static func _read_dict(path: String) -> Dictionary:
 	var parsed = JSON.parse_string(f.get_as_text())
 	return parsed if parsed is Dictionary else {}
 
+## Multiplicador de dinheiro por tamanho (jogo mais generoso).
+const REWARD_MULT := {"P": 4.0, "M": 3.5, "G": 2.5, "Gig": 2.0}
+
 func _index() -> void:
 	for o in occurrences:
 		# JSON lê números como float; mínimos são inteiros.
@@ -49,7 +52,7 @@ func _index() -> void:
 		for k in o.required:
 			req[k] = int(o.required[k])
 		o.required = req
-		o.reward_money = int(o.reward_money)
+		o.reward_money = int(o.reward_money * REWARD_MULT.get(o.size, 1.0))
 		o.reward_xp = int(o.reward_xp)
 		_occ_by_id[o.id] = o
 	for u in units:

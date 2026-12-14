@@ -61,7 +61,7 @@ func test_sucesso_paga() -> void:
 	assert_almost(occ.chance, 1.0)
 	var ev := gs.tick(occ.ends_at + 0.1)
 	assert_eq(_count(ev, "success"), 1)
-	assert_eq(gs.money, money_before + 81)
+	assert_eq(gs.money, money_before + 322)  # 280 x 1.15 (reputação inicial)
 	assert_eq(gs.stations[1].free_counts(int(occ.ends_at + 1)).get("P", 0), 3)
 	assert_true(gs.find_active(uid).is_empty())
 

@@ -3,8 +3,9 @@ extends RefCounted
 ## Sorteia ocorrências por raridade e escolhe o local no mapa.
 
 const WEIGHTS := {"comum": 60.0, "incomum": 25.0, "rara": 4.0, "muito_rara": 1.0}
-const SPAWN_INTERVAL := 12.0
-const MAX_ACTIVE := 4
+const SPAWN_INTERVAL := 22.0
+## Máximo de ocorrências esperando atendimento por cidade.
+const MAX_ACTIVE := 2
 
 ## `boost`: occ_id -> multiplicador de peso (noite, eventos).
 static func pick(city_id: int, data: GameData, rng: RandomNumberGenerator, boost := {}) -> Dictionary:
