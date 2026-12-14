@@ -3,7 +3,7 @@ extends RefCounted
 ## Salva e carrega o jogo em JSON. Tempos em Unix (s).
 
 const DEFAULT_PATH := "user://save.json"
-const VERSION := 1
+const VERSION := 2
 
 static func to_dict(s: GameState) -> Dictionary:
 	var st := {}
@@ -20,7 +20,16 @@ static func to_dict(s: GameState) -> Dictionary:
 		"stations": st, "reputations": rp, "active": s.active.duplicate(true),
 		"log": s.log.duplicate(), "spawn_timers": timers,
 		"last_now": s.last_now, "next_uid": s.next_uid,
+		"prison": s.prison.to_dict(), "missions": s.missions.to_dict(),
+		"events": _keys_to_str(s.events), "event_timer": s.event_timer,
+		"tutorial_step": s.tutorial_step, "positions": _keys_to_str(s.positions),
 	}
+
+static func _keys_to_str(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k in d:
+		out[str(k)] = d[k]
+	return out
 
 static func from_dict(d: Dictionary, data: GameData) -> GameState:
 	var s := GameState.new(data)
@@ -45,11 +54,23 @@ static func from_dict(d: Dictionary, data: GameData) -> GameState:
 			"location": o.location, "expires_at": float(o.expires_at),
 			"dispatched": bool(o.dispatched), "sent": sent,
 			"ends_at": float(o.ends_at), "chance": float(o.chance),
+			"prank": bool(o.get("prank", false)), "call": str(o.get("call", "")),
+			"unit_ids": o.get("unit_ids", []).map(func(x): return int(x)), "auto": bool(o.get("auto", false)),
 		})
 	for m in d.get("log", []):
 		s.log.append(str(m))
 	s.last_now = float(d.get("last_now", 0.0))
 	s.next_uid = int(d.get("next_uid", 1))
+	s.prison = Prison.from_dict(d.get("prison", {}))
+	s.missions = DailyMissions.from_dict(d.get("missions", {}))
+	var evs: Dictionary = d.get("events", {})
+	for k in evs:
+		s.events[int(k)] = {"id": str(evs[k].id), "until": float(evs[k].until)}
+	s.event_timer = float(d.get("event_timer", 0.0))
+	s.tutorial_step = int(d.get("tutorial_step", 0 if d.get("version", 1) >= 2 else 99))
+	var pos: Dictionary = d.get("positions", {})
+	for k in pos:
+		s.positions[int(k)] = int(pos[k])
 	return s
 
 static func save(s: GameState, path := DEFAULT_PATH) -> void:

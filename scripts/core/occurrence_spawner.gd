@@ -6,7 +6,8 @@ const WEIGHTS := {"comum": 60.0, "incomum": 25.0, "rara": 4.0, "muito_rara": 1.0
 const SPAWN_INTERVAL := 12.0
 const MAX_ACTIVE := 4
 
-static func pick(city_id: int, data: GameData, rng: RandomNumberGenerator) -> Dictionary:
+## `boost`: occ_id -> multiplicador de peso (noite, eventos).
+static func pick(city_id: int, data: GameData, rng: RandomNumberGenerator, boost := {}) -> Dictionary:
 	var list := data.occurrences_for_city(city_id)
 	var key := str(city_id)
 	# Peso de cada raridade é dividido entre as ocorrências dela, para que
@@ -16,12 +17,13 @@ static func pick(city_id: int, data: GameData, rng: RandomNumberGenerator) -> Di
 		var r: String = o.rarity[key]
 		per_rarity[r] = per_rarity.get(r, 0) + 1
 	var total := 0.0
-	for r in per_rarity:
-		total += WEIGHTS.get(r, 1.0)
+	for o in list:
+		var r: String = o.rarity[key]
+		total += WEIGHTS.get(r, 1.0) / per_rarity[r] * boost.get(o.id, 1.0)
 	var roll := rng.randf() * total
 	for o in list:
 		var r: String = o.rarity[key]
-		roll -= WEIGHTS.get(r, 1.0) / per_rarity[r]
+		roll -= WEIGHTS.get(r, 1.0) / per_rarity[r] * boost.get(o.id, 1.0)
 		if roll <= 0.0:
 			return o
 	return list[-1]

@@ -15,6 +15,7 @@ const EXHAUSTED := 100.0
 const REST_BASE := 0.4                  # por segundo
 const REST_PER_LEVEL := 0.2
 const BASE_CELL := 4
+const VEHICLE_CODES := ["M", "V", "VR", "B", "H", "A"]   # veículos não cansam
 
 var city_id := 0
 var units: Array = []          # {id, code, busy_until, fatigue, missions, rank, captain_stays}
@@ -103,7 +104,8 @@ func reserve(sent: Dictionary, until: int, now: int, size := "P") -> Array:
 				break
 			if u.code == code and _available(u, now):
 				u.busy_until = until
-				u.fatigue = minf(EXHAUSTED, u.fatigue + FATIGUE.get(size, 10.0))
+				if not u.code in VEHICLE_CODES:
+					u.fatigue = minf(EXHAUSTED, u.fatigue + FATIGUE.get(size, 10.0))
 				ids.append(u.id)
 				left -= 1
 	return ids

@@ -19,6 +19,21 @@ var log: Array = []            # últimas mensagens
 var spawn_timers := {}         # city_id -> segundos acumulados
 var last_now := 0.0
 var next_uid := 1
+# Parte 2
+var prison := Prison.new()
+var missions := DailyMissions.new()
+var events := {}               # city_id -> {id, until}
+var event_timer := 0.0
+var tutorial_step := 0
+var positions := {}            # city_id -> posição no ranking (1 = primeiro)
+
+const OFFLINE_CAP := 8 * 3600.0
+const CENTRAL_SIZES := [[], ["P"], ["P", "M"], ["P", "M", "G"]]
+const CENTRAL_PAY := 0.7
+const CENTRAL_OFFLINE := 0.2   # fração do pagamento médio P por minuto, por nível
+const TIRED_SLOWDOWN := 1.3
+const CELL_FULL_PAY := 0.7
+const PRISONERS := {"P": 0, "M": 1, "G": 2, "Gig": 3}
 
 func _init(p_data: GameData = null, seed_value: int = 0) -> void:
 	data = p_data if p_data != null else GameData.load_default()
@@ -62,6 +77,7 @@ func buy_unit(city_id: int, code: String) -> String:
 		return why
 	money -= data.unit(code).price
 	st.add_unit(code)
+	missions.on_event({"type": "bought"}, data)
 	return ""
 
 func buy_upgrade(city_id: int, upgrade_id: String) -> String:
@@ -85,13 +101,15 @@ func find_active(uid: int) -> Dictionary:
 			return o
 	return {}
 
-func spawn_now(city_id: int, occ_id: String, now: float) -> int:
+func spawn_now(city_id: int, occ_id: String, now: float, prank := false) -> int:
 	var occ := data.occurrence(occ_id)
 	var loc := OccurrenceSpawner.pick_location(data.city(city_id), occ.location_kind, rng)
 	var o := {
 		"uid": next_uid, "occ_id": occ_id, "city_id": city_id, "location": loc,
 		"expires_at": now + DispatchRules.time_limit(occ.size),
 		"dispatched": false, "sent": {}, "ends_at": 0.0, "chance": 0.0,
+		"prank": prank, "call": Calls.make_text(occ, loc.name, city_id, prank, rng, data.calls),
+		"unit_ids": [], "auto": false,
 	}
 	next_uid += 1
 	active.append(o)
@@ -112,15 +130,79 @@ func dispatch(uid: int, sent: Dictionary, now: float) -> String:
 	if clean.is_empty():
 		return "Escolha a equipe"
 	var occ := data.occurrence(o.occ_id)
-	var ends := now + DispatchRules.mission_seconds(occ.size, clean, data)
+	var secs := DispatchRules.mission_seconds(occ.size, clean, data)
 	var st: Station = stations[o.city_id]
-	if not st.reserve(clean, int(ceil(ends)), int(now)):
+	# Reserva já com a duração máxima (cansado = mais lento) e ajusta depois.
+	var ids := st.reserve(clean, int(ceil(now + secs * TIRED_SLOWDOWN)), int(now), occ.size)
+	if ids.is_empty():
 		return "Equipe insuficiente livre"
+	var tired_before := false
+	for id in ids:
+		if st.unit_by_id(id).fatigue - Station.FATIGUE.get(occ.size, 10.0) >= Station.TIRED:
+			tired_before = true
+	if tired_before:
+		secs *= TIRED_SLOWDOWN
+	var ends := now + secs
+	for id in ids:
+		st.unit_by_id(id).busy_until = int(ceil(ends))
 	o.dispatched = true
 	o.sent = clean
 	o.ends_at = ends
-	o.chance = DispatchRules.success_chance(occ.required, clean)
+	o.unit_ids = ids
+	o.chance = minf(1.0, DispatchRules.success_chance(occ.required, clean) + st.rank_bonus(ids))
 	return ""
+
+## O jogador diz que a ligação é trote.
+func mark_prank(uid: int) -> Array:
+	var o := find_active(uid)
+	if o.is_empty() or o.dispatched:
+		return []
+	active.erase(o)
+	var occ := data.occurrence(o.occ_id)
+	if o.prank:
+		var gained := int(round(occ.reward_money * Calls.PRANK_REWARD))
+		money += gained
+		var ev: Array = [{"type": "prank_spotted", "uid": uid, "city_id": o.city_id, "occ_id": o.occ_id, "money": gained}]
+		missions.on_event(ev[0], data)
+		ev.append_array(gain_xp(maxi(1, occ.reward_xp / 2)))
+		_log("Trote descoberto! (+$%d)" % gained)
+		return ev
+	var rival: String = reputations[o.city_id].on_ignored(occ.size, rng)
+	_log("Não era trote: %s" % occ.name)
+	return [{"type": "prank_wrong", "uid": uid, "city_id": o.city_id, "occ_id": o.occ_id, "rival": rival}]
+
+func choose_captain(city_id: int, unit_id: int, tactical: bool) -> String:
+	var st: Station = stations.get(city_id)
+	if st == null or not st.pending_captains.has(unit_id):
+		return "Nada para escolher"
+	st.choose_captain(unit_id, tactical)
+	return ""
+
+func buy_prison() -> String:
+	var cost := prison.next_cost()
+	if cost < 0:
+		return "Nível máximo"
+	if level < Prison.UNLOCK_LEVEL:
+		return "Precisa do nível %d" % Prison.UNLOCK_LEVEL
+	if money < cost:
+		return "Dinheiro insuficiente"
+	money -= cost
+	prison.level += 1
+	return ""
+
+func claim_mission(i: int) -> String:
+	var r := missions.claim(i)
+	if r.is_empty():
+		return "Missão não concluída"
+	money += int(r.money)
+	gain_xp(int(r.xp))
+	return ""
+
+func event_in(city_id: int, now: float) -> Dictionary:
+	var e: Dictionary = events.get(city_id, {})
+	if e.is_empty() or e.until <= now:
+		return {}
+	return CityEvents.by_id(e.id)
 
 func gain_xp(amount: int) -> Array:
 	var ev: Array = []
@@ -145,9 +227,24 @@ func tick(now: float) -> Array:
 			ev.append_array(_resolve(o))
 			active.erase(o)
 
-	# 2. Unidades voltam.
+	# 2. Unidades voltam e descansam.
 	for cid in stations:
 		stations[cid].release_due(int(now))
+		stations[cid].rest(dt, int(now))
+
+	# 2b. Presídio, missões do dia e renda com o app fechado.
+	var pr := prison.process(stations, now, dt)
+	if pr.count > 0:
+		money += pr.money
+		ev.append({"type": "prison", "count": pr.count, "money": pr.money})
+		ev.append_array(gain_xp(pr.xp))
+	missions.ensure(now, level)
+	if was_closed:
+		var earned := offline_income(minf(dt, OFFLINE_CAP))
+		if earned > 0:
+			money += earned
+			ev.append({"type": "offline", "money": earned})
+			_log("Enquanto você estava fora: +$%d" % earned)
 
 	# 3. Ocorrências não atendidas.
 	for o in active.duplicate():
@@ -156,6 +253,8 @@ func tick(now: float) -> Array:
 		active.erase(o)
 		if was_closed:
 			continue  # app fechado: some sem punição
+		if o.prank:
+			continue  # trote ignorado não tira reputação
 		var occ := data.occurrence(o.occ_id)
 		var rival: String = reputations[o.city_id].on_ignored(occ.size, rng)
 		ev.append({"type": "expired", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id, "rival": rival})
@@ -164,23 +263,114 @@ func tick(now: float) -> Array:
 		else:
 			_log("Ocorrência ignorada: %s" % occ.name)
 
-	# 4. Novas ocorrências.
+	# 4. Eventos da cidade.
+	if not was_closed:
+		event_timer += dt
+		if event_timer >= CityEvents.ROLL_EVERY:
+			event_timer = 0.0
+			var ids := stations.keys()
+			if not ids.is_empty():
+				var cid: int = ids[rng.randi() % ids.size()]
+				var e := CityEvents.roll(cid, rng)
+				if not e.is_empty() and event_in(cid, now).is_empty():
+					events[cid] = {"id": e.id, "until": now + CityEvents.DURATION}
+					ev.append({"type": "event", "city_id": cid, "name": e.name})
+					_log("%s em %s!" % [e.name, data.city(cid).name])
+
+	# 5. Novas ocorrências (mais à noite e em eventos).
 	for cid in stations:
 		if was_closed:
 			spawn_timers[cid] = 0.0
 			continue
+		var interval := OccurrenceSpawner.SPAWN_INTERVAL
+		if DayCycle.is_night(now):
+			interval *= DayCycle.NIGHT_SPAWN
+		if not event_in(cid, now).is_empty():
+			interval *= CityEvents.SPAWN_MULT
 		spawn_timers[cid] = spawn_timers.get(cid, 0.0) + dt
-		while spawn_timers[cid] >= OccurrenceSpawner.SPAWN_INTERVAL:
-			spawn_timers[cid] -= OccurrenceSpawner.SPAWN_INTERVAL
+		while spawn_timers[cid] >= interval:
+			spawn_timers[cid] -= interval
 			ev.append_array(_spawn(cid, now))
 
-	# 5. Rivais evoluem.
+	# 6. Central de despacho atende sozinha.
+	if not was_closed:
+		ev.append_array(_central(now))
+
+	# 7. Rivais evoluem e provocam.
 	for cid in reputations:
 		reputations[cid].drift(dt)
+	ev.append_array(_ranking_changes())
+	for e in ev:
+		missions.on_event(e, data)
+	return ev
+
+func _spawn_boost(cid: int, now: float) -> Dictionary:
+	var boost := {}
+	if DayCycle.is_night(now):
+		for o in data.occurrences_for_city(cid):
+			if DayCycle.night_boost(o.id):
+				boost[o.id] = DayCycle.NIGHT_WEIGHT
+	var e := event_in(cid, now)
+	for id in e.get("boost", []):
+		boost[id] = boost.get(id, 1.0) * 4.0
+	return boost
+
+func _central(now: float) -> Array:
+	var ev: Array = []
+	for cid in stations:
+		var st: Station = stations[cid]
+		var lvl := int(st.upgrades.get("central", 0))
+		if lvl == 0:
+			continue
+		for o in active:
+			if o.city_id != cid or o.dispatched or o.prank:
+				continue
+			var occ := data.occurrence(o.occ_id)
+			if not occ.size in CENTRAL_SIZES[lvl]:
+				continue
+			if dispatch(o.uid, occ.required.duplicate(), now) == "":
+				o.auto = true
+				ev.append({"type": "auto", "uid": o.uid, "city_id": cid, "occ_id": o.occ_id})
+	return ev
+
+## Renda da central com o app fechado.
+func offline_income(seconds: float) -> int:
+	var total := 0.0
+	for cid in stations:
+		var lvl := int(stations[cid].upgrades.get("central", 0))
+		if lvl == 0:
+			continue
+		var sum := 0.0
+		var n := 0
+		for o in data.occurrences_for_city(cid):
+			if o.size == "P":
+				sum += o.reward_money
+				n += 1
+		var avg := sum / maxf(1.0, n)
+		total += avg * CENTRAL_OFFLINE * lvl * seconds / 60.0
+	return int(total)
+
+func _ranking_changes() -> Array:
+	var ev: Array = []
+	for cid in reputations:
+		var rep: CityReputation = reputations[cid]
+		if rep.rivals.is_empty():
+			continue
+		var rk := rep.ranking()
+		var pos := 1
+		for i in rk.size():
+			if rk[i].is_player:
+				pos = i + 1
+		var old: int = positions.get(cid, pos)
+		positions[cid] = pos
+		if pos > old:
+			ev.append({"type": "taunt", "city_id": cid, "rival": rk[pos - 2].name})
+		elif pos < old:
+			ev.append({"type": "rival_defeat", "city_id": cid, "rival": rk[pos].name})
 	return ev
 
 func _spawn(cid: int, now: float) -> Array:
-	var occ := OccurrenceSpawner.pick(cid, data, rng)
+	var occ := OccurrenceSpawner.pick(cid, data, rng, _spawn_boost(cid, now))
 	var rep: CityReputation = reputations[cid]
 	if rng.randf() < rep.player_share():
 		var in_city := 0
@@ -189,7 +379,7 @@ func _spawn(cid: int, now: float) -> Array:
 				in_city += 1
 		if in_city >= OccurrenceSpawner.MAX_ACTIVE:
 			return []
-		var uid := spawn_now(cid, occ.id, now)
+		var uid := spawn_now(cid, occ.id, now, Calls.is_prank_roll(cid, rng))
 		var o := find_active(uid)
 		return [{"type": "spawned", "uid": uid, "city_id": cid, "occ_id": occ.id, "place": o.location.name}]
 	var names := rep.rivals.keys()
@@ -200,13 +390,38 @@ func _spawn(cid: int, now: float) -> Array:
 func _resolve(o: Dictionary) -> Array:
 	var occ := data.occurrence(o.occ_id)
 	var rep: CityReputation = reputations[o.city_id]
+	var st: Station = stations[o.city_id]
+	if o.get("prank", false):
+		rep.player = maxf(0.0, rep.player - 1.0)
+		_log("Era trote: %s" % occ.name)
+		return [{"type": "prank_wasted", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id}]
 	if rng.randf() < o.chance:
-		var gained := int(round(occ.reward_money * rep.reward_multiplier()))
+		var mult := rep.reward_multiplier()
+		if st.cell_full(data):
+			mult *= CELL_FULL_PAY
+		if o.get("auto", false):
+			mult *= CENTRAL_PAY
+		var ends: float = o.ends_at
+		if not event_in(o.city_id, ends).is_empty():
+			mult *= CityEvents.REWARD_MULT
+		var gained := int(round(occ.reward_money * mult))
 		money += gained
 		rep.on_success(occ.size)
+		var n_pris: int = PRISONERS.get(occ.size, 0)
+		if occ.size == "P":
+			n_pris = rng.randi() % 2
+		var jailed := st.add_prisoners(occ.size, n_pris, data)
 		_log("Sucesso: %s (+$%d)" % [occ.name, gained])
-		var ev: Array = [{"type": "success", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id, "money": gained, "xp": occ.reward_xp}]
+		var ev: Array = [{"type": "success", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id, "money": gained, "xp": occ.reward_xp, "prisoners": jailed}]
 		ev.append_array(gain_xp(occ.reward_xp))
+		ev.append_array(st.complete_mission(o.get("unit_ids", []), data))
+		for c in occ.get("chain", []):
+			if rng.randf() < float(c.chance):
+				var nocc := data.occurrence(c.to)
+				var uid := spawn_now(o.city_id, c.to, ends)
+				ev.append({"type": "spawned", "uid": uid, "city_id": o.city_id, "occ_id": c.to, "place": find_active(uid).location.name, "chain": true})
+				_log("Cadeia: %s virou %s" % [occ.name, nocc.name])
+				break
 		return ev
 	rep.on_failure(occ.size)
 	_log("Falhou: %s" % occ.name)
