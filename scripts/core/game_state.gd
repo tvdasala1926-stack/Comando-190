@@ -26,6 +26,15 @@ var events := {}               # city_id -> {id, until}
 var event_timer := 0.0
 var tutorial_step := 0
 var positions := {}            # city_id -> posição no ranking (1 = primeiro)
+var cosmetics := Cosmetics.new()
+var rain_until := 0.0
+var weather_timer := 0.0
+
+const RAIN_ROLL_EVERY := 240.0
+const RAIN_CHANCE := 0.25
+const RAIN_DURATION := 150.0
+const RAIN_SPAWN := 1.3        # menos ocorrências na rua
+const RAIN_SLOW := 1.2         # trânsito mais lento
 
 const OFFLINE_CAP := 8 * 3600.0
 const CENTRAL_SIZES := [[], ["P"], ["P", "M"], ["P", "M", "G"]]
@@ -137,6 +146,8 @@ func dispatch(uid: int, sent: Dictionary, now: float) -> String:
 		return "Escolha a equipe"
 	var occ := data.occurrence(o.occ_id)
 	var secs := DispatchRules.mission_seconds(occ.size, clean, data)
+	if is_raining(now):
+		secs *= RAIN_SLOW
 	var st: Station = stations[o.city_id]
 	# Reserva já com a duração máxima (cansado = mais lento) e ajusta depois.
 	var ids := st.reserve(clean, int(ceil(now + secs * TIRED_SLOWDOWN)), int(now), occ.size)
@@ -221,6 +232,22 @@ func buy_prison() -> String:
 	prison.level += 1
 	return ""
 
+## Compra (se preciso) e equipa pintura ("paint") ou uniforme ("uniform").
+func use_cosmetic(kind: String, id: String) -> String:
+	var t := Cosmetics.table(kind)
+	if not t.has(id):
+		return "Item desconhecido"
+	if not cosmetics.is_owned(kind, id):
+		if money < int(t[id].price):
+			return "Dinheiro insuficiente"
+		money -= int(t[id].price)
+		cosmetics.owned.append(kind + ":" + id)
+	if kind == "paint":
+		cosmetics.paint = id
+	else:
+		cosmetics.uniform = id
+	return ""
+
 func claim_mission(i: int) -> String:
 	var r := missions.claim(i)
 	if r.is_empty():
@@ -228,6 +255,9 @@ func claim_mission(i: int) -> String:
 	money += int(r.money)
 	gain_xp(int(r.xp))
 	return ""
+
+func is_raining(now: float) -> bool:
+	return now < rain_until
 
 func event_in(city_id: int, now: float) -> Dictionary:
 	var e: Dictionary = events.get(city_id, {})
@@ -322,6 +352,16 @@ func tick(now: float) -> Array:
 					ev.append({"type": "event", "city_id": cid, "name": e.name})
 					_log("%s em %s!" % [e.name, data.city(cid).name])
 
+	# 4b. Chuva.
+	if not was_closed:
+		weather_timer += dt
+		if weather_timer >= RAIN_ROLL_EVERY:
+			weather_timer = 0.0
+			if not is_raining(now) and rng.randf() < RAIN_CHANCE:
+				rain_until = now + RAIN_DURATION
+				ev.append({"type": "rain"})
+				_log("Começou a chover!")
+
 	# 5. Novas ocorrências (mais à noite e em eventos).
 	for cid in stations:
 		if was_closed:
@@ -332,6 +372,8 @@ func tick(now: float) -> Array:
 			interval *= DayCycle.NIGHT_SPAWN
 		if not event_in(cid, now).is_empty():
 			interval *= CityEvents.SPAWN_MULT
+		if is_raining(now):
+			interval *= RAIN_SPAWN
 		spawn_timers[cid] = spawn_timers.get(cid, 0.0) + dt
 		while spawn_timers[cid] >= interval:
 			spawn_timers[cid] -= interval

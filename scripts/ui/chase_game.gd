@@ -116,7 +116,7 @@ func _draw() -> void:
 	_draw_car(_suspect, Vector2(road.position.x + road.size.x * 0.5 + sin(_t * 2.0) * road.size.x * 0.25, sy), Color(1, 0.6, 0.6))
 	for c in _cars:
 		_draw_car(c.tex, Vector2(road.position.x + road.size.x * c.x, c.y * size.y), Color.WHITE)
-	var pm := Color(1, 0.5, 0.5) if _hit_flash > 0.0 else Color.WHITE
+	var pm := Color(1, 0.5, 0.5) if _hit_flash > 0.0 else Game.state.cosmetics.paint_color()
 	_draw_car(_police, Vector2(road.position.x + road.size.x * _x, 0.82 * size.y), pm)
 	# HUD
 	var font: Font = UiKit.FONT

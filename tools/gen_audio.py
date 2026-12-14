@@ -145,6 +145,34 @@ def radio():
     return norm(x, 0.7)
 
 
+def rain():
+    # Chuva em loop (3 s): chiado filtrado + gotas.
+    t = t_axis(3.0)
+    x = 0.6 * bp(rng.standard_normal(len(t)), 800, 6000)
+    for _ in range(120):
+        s = rng.integers(0, len(t) - 2000)
+        d = np.arange(1500) / SR
+        x[s:s + 1500] += 0.5 * np.sin(2 * np.pi * rng.uniform(1500, 4000) * d) * np.exp(-d * 120)
+    x = norm(x, 0.5)
+    n = int(0.08 * SR)
+    x[:n] = x[:n] * np.linspace(0, 1, n) + x[-n:] * np.linspace(1, 0, n)
+    return x[:-n]
+
+
+def bark():
+    # Dois latidos de cão.
+    out = []
+    for k in range(2):
+        t = t_axis(0.18)
+        f0 = 520 * np.exp(-t * 6) + 180
+        ph = osc_phase(f0)
+        v = saw(ph) + 0.6 * square(ph * 1.5, 0.4)
+        v = bp(v, 300, 2200) + 0.25 * bp(rng.standard_normal(len(t)), 500, 3000)
+        out.append(v * env(len(t), 0.005, 0.08))
+        out.append(np.zeros(int(0.09 * SR)))
+    return norm(np.concatenate(out), 0.8)
+
+
 # ---------------- Música ----------------
 
 NOTE = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
@@ -250,7 +278,10 @@ def main():
     save("engine", engine())
     save("crowd", crowd())
     save("radio", radio())
-    save("music", music(), stereo=True, q=3)
+    save("rain", rain())
+    save("bark", bark())
+    if not os.environ.get("SKIP_MUSIC"):
+        save("music", music(), stereo=True, q=3)
 
 
 if __name__ == "__main__":

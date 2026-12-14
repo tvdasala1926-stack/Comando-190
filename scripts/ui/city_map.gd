@@ -109,8 +109,12 @@ func _draw_ground() -> void:
 
 ## Noite: escurece o mapa e acende os postes.
 func _draw_night() -> void:
+	if city.is_empty():
+		return
+	if Game.state.is_raining(Game.now()):
+		_draw_rain()
 	var d := DayCycle.darkness(Game.now())
-	if d <= 0.01 or city.is_empty():
+	if d <= 0.01:
 		return
 	var b := MapPainter.bounds(city).grow(2000)
 	_night.draw_rect(b, Color(0.04, 0.06, 0.22, 0.5 * d))
@@ -118,6 +122,18 @@ func _draw_night() -> void:
 		_night.draw_circle(p, 46, Color(1, 0.85, 0.4, 0.10 * d))
 		_night.draw_circle(p, 26, Color(1, 0.9, 0.5, 0.18 * d))
 		_night.draw_circle(p, 8, Color(1, 0.95, 0.7, 0.8 * d))
+
+## Chuva: céu acinzentado e gotas caindo em volta da câmera.
+func _draw_rain() -> void:
+	var vs := get_viewport_rect().size / cam.zoom
+	var tl := cam.position - vs / 2.0
+	_night.draw_rect(Rect2(tl - Vector2(50, 50), vs + Vector2(100, 100)), Color(0.25, 0.3, 0.4, 0.25))
+	var t := Game.now()
+	for i in 140:
+		var sx := fposmod(i * 97.3 + t * 60.0, vs.x)
+		var sy := fposmod(i * 53.1 + t * 900.0, vs.y + 40.0) - 20.0
+		var p := tl + Vector2(sx, sy)
+		_night.draw_line(p, p + Vector2(-6, 22), Color(0.8, 0.88, 1.0, 0.45), 2.0)
 
 ## Sprites móveis da cena: viaturas em missão e trânsito.
 func _vehicles() -> Array:
@@ -155,6 +171,7 @@ func _vehicles() -> Array:
 		var sp := RoadPath.sample(path, t)
 		var dir: String = sp.dir if leg < 2.0 else _reverse(sp.dir)
 		var p := _add_car(out, cat.texture(cat.police(dir)), sp, 1.0, path, t, dir)
+		out[-1]["mod"] = Game.state.cosmetics.paint_color()
 		var on := int(now * 6) % 2 == 0
 		out.append({"rect": Rect2(p.pos + Vector2(-9, -30), Vector2(8, 6)), "color": Color.RED if on else Color.BLUE, "d": p.d})
 		out.append({"rect": Rect2(p.pos + Vector2(1, -30), Vector2(8, 6)), "color": Color.BLUE if on else Color.RED, "d": p.d})

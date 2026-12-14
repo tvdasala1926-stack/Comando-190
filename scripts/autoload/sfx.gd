@@ -7,6 +7,7 @@ const SETTINGS_PATH := "user://settings.json"
 const EXTRA := {
 	"siren": "res://assets/sfx/siren.ogg", "horn": "res://assets/sfx/horn.ogg",
 	"crowd": "res://assets/sfx/crowd.ogg", "radio": "res://assets/sfx/radio.ogg",
+	"bark": "res://assets/sfx/bark.ogg",
 }
 const VOLUME := {"siren": -10.0, "crowd": -8.0, "horn": -9.0, "click": -6.0, "radio": -4.0}
 
@@ -16,6 +17,7 @@ var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _music: AudioStreamPlayer
 var _ambient: AudioStreamPlayer
+var _rain: AudioStreamPlayer
 var _streams := {}
 
 func _ready() -> void:
@@ -31,6 +33,10 @@ func _ready() -> void:
 	_ambient = AudioStreamPlayer.new()
 	_ambient.volume_db = -26.0
 	add_child(_ambient)
+	_rain = AudioStreamPlayer.new()
+	_rain.volume_db = -14.0
+	_rain.stream = _stream("res://assets/sfx/rain.ogg")
+	add_child(_rain)
 	var m := _stream("res://assets/sfx/music.ogg")
 	if m:
 		_music.stream = m
@@ -98,3 +104,13 @@ func _save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"music": music_on, "sound": sound_on}))
+
+func _process(_d: float) -> void:
+	var game := get_node_or_null("/root/Game")
+	if game == null or game.state == null or _rain == null or _rain.stream == null:
+		return
+	var want: bool = sound_on and game.state.is_raining(game.now())
+	if want and not _rain.playing:
+		_rain.play()
+	elif not want and _rain.playing:
+		_rain.stop()

@@ -45,7 +45,7 @@ func _draw() -> void:
 	else:
 		draw_line(c + Vector2(-r * 0.2, r * 0.38), c + Vector2(r * 0.2, r * 0.38), Color("#7a2b2b"), 3.0)
 	# quepe
-	var cap := Color("#1c2f5a") if is_player else Color("#2a2a2a")
+	var cap: Color = Game.state.cosmetics.uniform_color() if is_player else Color("#2a2a2a")
 	draw_rect(Rect2(c + Vector2(-r * 0.8, -r * 0.75), Vector2(r * 1.6, r * 0.45)), cap)
 	draw_rect(Rect2(c + Vector2(-r * 0.95, -r * 0.34), Vector2(r * 1.9, r * 0.14)), cap.darkened(0.3))
 	draw_circle(c + Vector2(0, -r * 0.55), r * 0.12, UiKit.ACCENT)

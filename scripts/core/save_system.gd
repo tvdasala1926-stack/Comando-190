@@ -22,7 +22,7 @@ static func to_dict(s: GameState) -> Dictionary:
 		"last_now": s.last_now, "next_uid": s.next_uid,
 		"prison": s.prison.to_dict(), "missions": s.missions.to_dict(),
 		"events": _keys_to_str(s.events), "event_timer": s.event_timer,
-		"tutorial_step": s.tutorial_step, "positions": _keys_to_str(s.positions),
+		"tutorial_step": s.tutorial_step, "cosmetics": s.cosmetics.to_dict(), "rain_until": s.rain_until, "weather_timer": s.weather_timer, "positions": _keys_to_str(s.positions),
 	}
 
 static func _keys_to_str(d: Dictionary) -> Dictionary:
@@ -68,6 +68,9 @@ static func from_dict(d: Dictionary, data: GameData) -> GameState:
 	for k in evs:
 		s.events[int(k)] = {"id": str(evs[k].id), "until": float(evs[k].until)}
 	s.event_timer = float(d.get("event_timer", 0.0))
+	s.cosmetics = Cosmetics.from_dict(d.get("cosmetics", {}))
+	s.rain_until = float(d.get("rain_until", 0.0))
+	s.weather_timer = float(d.get("weather_timer", 0.0))
 	s.tutorial_step = int(d.get("tutorial_step", 0 if d.get("version", 1) >= 2 else 99))
 	var pos: Dictionary = d.get("positions", {})
 	for k in pos:

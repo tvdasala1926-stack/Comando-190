@@ -33,6 +33,9 @@ func push_event(ev: Dictionary) -> void:
 		"k9_found":
 			text = "K9 achou %s! +%s" % [ev.what, UiKit.money(ev.money)]
 			color = Color("#1f7a3a")
+		"rain":
+			text = "Começou a chover! Menos ocorrências e trânsito lento."
+			color = Color("#3a5a7a")
 		"prank_spotted":
 			text = "Era trote mesmo! +%s" % UiKit.money(ev.money)
 			color = Color("#1f7a3a")
@@ -109,8 +112,10 @@ func _next() -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(self, "modulate:a", 1.0, 0.15)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var snd := {"k9_found": "coins2", "spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up", "promoted": "level_up", "offline": "coins2", "prison": "door", "event": "unlock", "rival_defeat": "success", "taunt": "error"}
-	if snd.has(_current.ev.type):
+	var snd := {"k9_found": "bark", "rain": "", "spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up", "promoted": "level_up", "offline": "coins2", "prison": "door", "event": "unlock", "rival_defeat": "success", "taunt": "error"}
+	if _current.ev.get("k9", false):
+		UiKit.play("bark")
+	if snd.has(_current.ev.type) and snd[_current.ev.type] != "":
 		UiKit.play(snd[_current.ev.type])
 	if _current.ev.type == "spawned" and str(_current.ev.get("occ_id", "")).begins_with("briga"):
 		UiKit.play("crowd")
