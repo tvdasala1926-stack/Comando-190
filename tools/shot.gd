@@ -1,0 +1,32 @@
+extends SceneTree
+## Tira capturas de tela para conferência: godot --path . --script res://tools/shot.gd -- <cidade> <saida.png> [largura altura]
+
+func _initialize() -> void:
+	var a := OS.get_cmdline_user_args()
+	var city := int(a[0]) if a.size() > 0 else 1
+	var out := a[1] if a.size() > 1 else "/tmp/shot.png"
+	if a.size() > 3:
+		root.size = Vector2i(int(a[2]), int(a[3]))
+	await process_frame
+	var game = root.get_node("Game")
+	var gs := GameState.new(game.data, 5)
+	gs.reset_clock(Time.get_unix_time_from_system())
+	gs.money = 999999999
+	gs.level = 50
+	gs.open_station(city)
+	var occs: Array = game.data.occurrences_for_city(city)
+	for i in mini(3, occs.size()):
+		gs.spawn_now(city, occs[occs.size() - 1 - i].id, Time.get_unix_time_from_system())
+	gs.dispatch(gs.active[0].uid, {"P": 2, "V": 1}, Time.get_unix_time_from_system())
+	game.state = gs
+	game.current_city = city
+	var main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 30:
+		await process_frame
+	if a.size() > 4 and a[4] != "":
+		main.call(a[4])
+		for i in 10:
+			await process_frame
+	root.get_texture().get_image().save_png(out)
+	quit()

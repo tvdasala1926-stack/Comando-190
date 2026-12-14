@@ -30,14 +30,14 @@
     "kind": "rua",
     "name": "Rua do Comércio",
     "x": 3,
-    "y": 4
+    "y": 5
    },
    {
     "id": "rua_2",
     "kind": "rua",
     "name": "Estrada Velha",
     "x": 9,
-    "y": 8
+    "y": 9
    },
    {
     "id": "casa_3",
@@ -57,7 +57,7 @@
     "id": "bar_5",
     "kind": "bar",
     "name": "Bar do Zé",
-    "x": 4,
+    "x": 5,
     "y": 7
    },
    {
@@ -102,14 +102,14 @@
     "kind": "rua",
     "name": "Rua do Comércio",
     "x": 3,
-    "y": 4
+    "y": 5
    },
    {
     "id": "rua_2",
     "kind": "rua",
     "name": "Estrada Velha",
     "x": 9,
-    "y": 8
+    "y": 9
    },
    {
     "id": "casa_3",
@@ -129,7 +129,7 @@
     "id": "bar_5",
     "kind": "bar",
     "name": "Bar do Zé",
-    "x": 4,
+    "x": 5,
     "y": 7
    },
    {
@@ -143,7 +143,7 @@
     "id": "cruzamento_7",
     "kind": "cruzamento",
     "name": "Cruzamento Central",
-    "x": 8,
+    "x": 9,
     "y": 6
    },
    {
@@ -157,7 +157,7 @@
     "id": "supermercado_9",
     "kind": "supermercado",
     "name": "Mercado Bom Preço",
-    "x": 12,
+    "x": 11,
     "y": 5
    },
    {
@@ -203,14 +203,14 @@
     "kind": "rua",
     "name": "Rua do Comércio",
     "x": 3,
-    "y": 4
+    "y": 5
    },
    {
     "id": "rua_2",
     "kind": "rua",
     "name": "Estrada Velha",
     "x": 9,
-    "y": 8
+    "y": 9
    },
    {
     "id": "casa_3",
@@ -230,7 +230,7 @@
     "id": "bar_5",
     "kind": "bar",
     "name": "Bar do Zé",
-    "x": 4,
+    "x": 5,
     "y": 7
    },
    {
@@ -244,7 +244,7 @@
     "id": "cruzamento_7",
     "kind": "cruzamento",
     "name": "Cruzamento Central",
-    "x": 8,
+    "x": 9,
     "y": 6
    },
    {
@@ -258,7 +258,7 @@
     "id": "supermercado_9",
     "kind": "supermercado",
     "name": "Mercado Bom Preço",
-    "x": 12,
+    "x": 13,
     "y": 5
    },
    {
@@ -273,14 +273,14 @@
     "kind": "posto",
     "name": "Posto Avenida",
     "x": 13,
-    "y": 12
+    "y": 13
    },
    {
     "id": "avenida_12",
     "kind": "avenida",
     "name": "Avenida Principal",
     "x": 14,
-    "y": 8
+    "y": 9
    },
    {
     "id": "estadio_13",
@@ -340,14 +340,14 @@
     "kind": "rua",
     "name": "Rua do Comércio",
     "x": 3,
-    "y": 4
+    "y": 5
    },
    {
     "id": "rua_2",
     "kind": "rua",
     "name": "Estrada Velha",
     "x": 9,
-    "y": 8
+    "y": 9
    },
    {
     "id": "casa_3",
@@ -367,7 +367,7 @@
     "id": "bar_5",
     "kind": "bar",
     "name": "Bar do Zé",
-    "x": 4,
+    "x": 5,
     "y": 7
    },
    {
@@ -381,7 +381,7 @@
     "id": "cruzamento_7",
     "kind": "cruzamento",
     "name": "Cruzamento Central",
-    "x": 8,
+    "x": 9,
     "y": 6
    },
    {
@@ -395,7 +395,7 @@
     "id": "supermercado_9",
     "kind": "supermercado",
     "name": "Mercado Bom Preço",
-    "x": 12,
+    "x": 13,
     "y": 5
    },
    {
@@ -410,14 +410,14 @@
     "kind": "posto",
     "name": "Posto Avenida",
     "x": 13,
-    "y": 12
+    "y": 13
    },
    {
     "id": "avenida_12",
     "kind": "avenida",
     "name": "Avenida Principal",
     "x": 14,
-    "y": 8
+    "y": 9
    },
    {
     "id": "estadio_13",
@@ -445,13 +445,13 @@
     "kind": "joalheria",
     "name": "Joalheria Brilho",
     "x": 15,
-    "y": 4
+    "y": 5
    },
    {
     "id": "ferro_velho_17",
     "kind": "ferro_velho",
     "name": "Ferro-Velho",
-    "x": 16,
+    "x": 17,
     "y": 15
    },
    {
@@ -499,14 +499,14 @@
     "kind": "rua",
     "name": "Rua do Comércio",
     "x": 3,
-    "y": 4
+    "y": 5
    },
    {
     "id": "rua_2",
     "kind": "rua",
     "name": "Estrada Velha",
     "x": 9,
-    "y": 8
+    "y": 9
    },
    {
     "id": "casa_3",
@@ -526,7 +526,7 @@
     "id": "bar_5",
     "kind": "bar",
     "name": "Bar do Zé",
-    "x": 4,
+    "x": 5,
     "y": 7
    },
    {
@@ -540,7 +540,7 @@
     "id": "cruzamento_7",
     "kind": "cruzamento",
     "name": "Cruzamento Central",
-    "x": 8,
+    "x": 9,
     "y": 6
    },
    {
@@ -554,7 +554,7 @@
     "id": "supermercado_9",
     "kind": "supermercado",
     "name": "Mercado Bom Preço",
-    "x": 12,
+    "x": 13,
     "y": 5
    },
    {
@@ -569,14 +569,14 @@
     "kind": "posto",
     "name": "Posto Avenida",
     "x": 13,
-    "y": 12
+    "y": 13
    },
    {
     "id": "avenida_12",
     "kind": "avenida",
     "name": "Avenida Principal",
     "x": 14,
-    "y": 8
+    "y": 9
    },
    {
     "id": "estadio_13",
@@ -604,13 +604,13 @@
     "kind": "joalheria",
     "name": "Joalheria Brilho",
     "x": 15,
-    "y": 4
+    "y": 5
    },
    {
     "id": "ferro_velho_17",
     "kind": "ferro_velho",
     "name": "Ferro-Velho",
-    "x": 16,
+    "x": 17,
     "y": 15
    },
    {
@@ -638,7 +638,7 @@
     "id": "banco_central_21",
     "kind": "banco_central",
     "name": "Banco Central",
-    "x": 12,
+    "x": 13,
     "y": 17
    },
    {
