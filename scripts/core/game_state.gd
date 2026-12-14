@@ -30,6 +30,9 @@ var cosmetics := Cosmetics.new()
 var operation := Operation.new()
 var rain_until := 0.0
 var weather_timer := 0.0
+var daily := DailyBonus.new()
+var chief := Chief.new()
+var tz_seconds := 0            # fuso do celular (para o bônus diário virar à meia-noite)
 
 const RAIN_ROLL_EVERY := 240.0
 const RAIN_CHANCE := 0.25
@@ -49,6 +52,8 @@ const FLAGRANTE_CHANCE := 0.35
 const FLAGRANTE_BONUS := 0.25
 const CHASE_REWARD := 1.5
 const CHASE_IDS := ["perseguicao"]
+const CAMERA_TIME := 0.10     # +10% de tempo por nível de câmera
+const REINFORCE_SLOW := 1.3   # reforço de outra cidade demora mais
 const K9_FINDS := ["drogas escondidas", "armas num terreno", "dinheiro do tráfico", "um carregamento ilegal"]
 
 func _init(p_data: GameData = null, seed_value: int = 0) -> void:
@@ -117,21 +122,26 @@ func find_active(uid: int) -> Dictionary:
 			return o
 	return {}
 
+func camera_level(city_id: int) -> int:
+	var st: Station = stations.get(city_id)
+	return int(st.upgrades.get("cameras", 0)) if st != null else 0
+
 func spawn_now(city_id: int, occ_id: String, now: float, prank := false) -> int:
 	var occ := data.occurrence(occ_id)
 	var loc := OccurrenceSpawner.pick_location(data.city(city_id), occ.location_kind, rng)
 	var o := {
 		"uid": next_uid, "occ_id": occ_id, "city_id": city_id, "location": loc,
-		"expires_at": now + DispatchRules.time_limit(occ.size),
+		"expires_at": now + DispatchRules.time_limit(occ.size) * (1.0 + CAMERA_TIME * camera_level(city_id)),
 		"dispatched": false, "sent": {}, "ends_at": 0.0, "chance": 0.0,
 		"prank": prank, "call": Calls.make_text(occ, loc.name, city_id, prank, rng, data.calls),
 		"unit_ids": [], "auto": false, "arrive_at": 0.0, "flag": "", "chase_bonus": false,
+		"borrowed": [],
 	}
 	next_uid += 1
 	active.append(o)
 	return o.uid
 
-func dispatch(uid: int, sent: Dictionary, now: float) -> String:
+func dispatch(uid: int, sent: Dictionary, now: float, borrow := {}) -> String:
 	var o := find_active(uid)
 	if o.is_empty():
 		return "Ocorrência não encontrada"
@@ -143,17 +153,35 @@ func dispatch(uid: int, sent: Dictionary, now: float) -> String:
 	for code in sent:
 		if int(sent[code]) > 0:
 			clean[code] = int(sent[code])
-	if clean.is_empty():
+	var extra := {}
+	for code in borrow:
+		if int(borrow[code]) > 0:
+			extra[code] = int(borrow[code])
+	if clean.is_empty() and extra.is_empty():
 		return "Escolha a equipe"
 	var occ := data.occurrence(o.occ_id)
-	var secs := DispatchRules.mission_seconds(occ.size, clean, data)
+	var all := clean.duplicate()
+	for code in extra:
+		all[code] = int(all.get(code, 0)) + extra[code]
+	var secs := DispatchRules.mission_seconds(occ.size, all, data)
 	if is_raining(now):
 		secs *= RAIN_SLOW
+	if not extra.is_empty():
+		secs *= REINFORCE_SLOW
 	var st: Station = stations[o.city_id]
 	# Reserva já com a duração máxima (cansado = mais lento) e ajusta depois.
-	var ids := st.reserve(clean, int(ceil(now + secs * TIRED_SLOWDOWN)), int(now), occ.size)
-	if ids.is_empty():
-		return "Equipe insuficiente livre"
+	var ids: Array = []
+	if not clean.is_empty():
+		ids = st.reserve(clean, int(ceil(now + secs * TIRED_SLOWDOWN)), int(now), occ.size)
+		if ids.is_empty():
+			return "Equipe insuficiente livre"
+	var borrowed: Array = []
+	if not extra.is_empty():
+		borrowed = _borrow(extra, o.city_id, int(ceil(now + secs * TIRED_SLOWDOWN)), int(now), occ.size)
+		if borrowed.is_empty():
+			for id in ids:
+				st.unit_by_id(id).busy_until = 0
+			return "Reforço não está livre"
 	var tired_before := false
 	for id in ids:
 		if st.unit_by_id(id).fatigue - Station.FATIGUE.get(occ.size, 10.0) >= Station.TIRED:
@@ -163,13 +191,73 @@ func dispatch(uid: int, sent: Dictionary, now: float) -> String:
 	var ends := now + secs
 	for id in ids:
 		st.unit_by_id(id).busy_until = int(ceil(ends))
+	for b in borrowed:
+		for id in b.ids:
+			stations[b.city_id].unit_by_id(id).busy_until = int(ceil(ends))
 	o.dispatched = true
-	o.sent = clean
+	o.sent = all
+	o.borrowed = borrowed
 	o.ends_at = ends
 	o.unit_ids = ids
-	o.chance = minf(1.0, DispatchRules.success_chance(occ.required, clean) + st.rank_bonus(ids))
+	o.chance = minf(1.0, DispatchRules.success_chance(occ.required, all) + st.rank_bonus(ids))
 	o.arrive_at = now + secs / 3.0
 	return ""
+
+## Prêmio do dia (sequência de dias seguidos).
+func claim_daily(now: float) -> Array:
+	var gained := daily.claim(now, level, tz_seconds)
+	if gained <= 0:
+		return []
+	money += gained
+	_log("Prêmio do dia %d: +$%d" % [daily.streak, gained])
+	return [{"type": "daily", "money": gained, "streak": daily.streak}]
+
+## O que outras cidades suas podem mandar para cobrir o que falta (o jogador decide se aceita).
+func reinforce_offer(uid: int, sent: Dictionary, now: float) -> Dictionary:
+	var o := find_active(uid)
+	if o.is_empty() or o.dispatched or not stations.has(o.city_id):
+		return {}
+	var occ := data.occurrence(o.occ_id)
+	var local: Dictionary = stations[o.city_id].free_counts(int(now))
+	var out := {}
+	for code in occ.required:
+		var have := mini(int(sent.get(code, 0)), int(local.get(code, 0)))
+		var missing := int(occ.required[code]) - have
+		if missing <= 0:
+			continue
+		var avail := 0
+		for cid in stations:
+			if cid != o.city_id:
+				avail += int(stations[cid].free_counts(int(now)).get(code, 0))
+		if avail > 0:
+			out[code] = mini(missing, avail)
+	return out
+
+## Reserva unidades de outras cidades. Retorna [{city_id, ids}] ou [] se não deu.
+func _borrow(borrow: Dictionary, city_id: int, until: int, now: int, size: String) -> Array:
+	var out: Array = []
+	var ids_by_city := {}
+	for code in borrow:
+		var left := int(borrow[code])
+		var cids := stations.keys()
+		cids.sort()
+		for cid in cids:
+			if left <= 0:
+				break
+			if cid == city_id:
+				continue
+			var st: Station = stations[cid]
+			var n := mini(left, int(st.free_counts(now).get(code, 0)))
+			if n <= 0:
+				continue
+			var got := st.reserve({code: n}, until, now, size)
+			ids_by_city[cid] = ids_by_city.get(cid, []) + got
+			left -= got.size()
+		if left > 0:
+			return []
+	for cid in ids_by_city:
+		out.append({"city_id": cid, "ids": ids_by_city[cid]})
+	return out
 
 ## Resultado do minijogo do flagrante.
 func resolve_flagrante(uid: int, hit: bool) -> String:
@@ -561,7 +649,7 @@ func _spawn(cid: int, now: float) -> Array:
 			return []
 		var uid := spawn_now(cid, occ.id, now, Calls.is_prank_roll(cid, rng))
 		var o := find_active(uid)
-		return [{"type": "spawned", "uid": uid, "city_id": cid, "occ_id": occ.id, "place": o.location.name}]
+		return [{"type": "spawned", "uid": uid, "city_id": cid, "occ_id": occ.id, "place": o.location.name, "camera": camera_level(cid) > 0}]
 	var names := rep.rivals.keys()
 	var rival: String = names[rng.randi() % names.size()]
 	_log("%s pegou: %s" % [rival, occ.name])
@@ -597,6 +685,13 @@ func _resolve(o: Dictionary) -> Array:
 		var ev: Array = [{"type": "success", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id, "money": gained, "xp": occ.reward_xp, "prisoners": jailed}]
 		ev.append_array(gain_xp(occ.reward_xp))
 		ev.append_array(st.complete_mission(o.get("unit_ids", []), data))
+		for b in o.get("borrowed", []):
+			if stations.has(int(b.city_id)):
+				ev.append_array(stations[int(b.city_id)].complete_mission(b.ids, data))
+		if Press.applies(occ.size) and not o.get("auto", false):
+			rep.player = minf(100.0, rep.player + Press.REP_BONUS)
+			var news := Press.make(data.city(o.city_id).name, occ.name, rng)
+			ev.append({"type": "press", "city_id": o.city_id, "occ_id": o.occ_id, "paper": news.paper, "headline": news.headline})
 		for c in occ.get("chain", []):
 			if rng.randf() < float(c.chance):
 				var nocc := data.occurrence(c.to)

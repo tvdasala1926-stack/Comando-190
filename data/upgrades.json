@@ -106,5 +106,19 @@
   ],
   "effect_per_level": 2,
   "desc": "Unidade K9: +2 vagas de cão por nível e busca mais rápida"
+ },
+ {
+  "id": "cameras",
+  "name": "Câmeras de segurança",
+  "max_level": 5,
+  "costs": [
+   3000,
+   12000,
+   50000,
+   200000,
+   800000
+  ],
+  "effect_per_level": 10,
+  "desc": "+10% de tempo para atender. A câmera avisa a ocorrência."
  }
 ]
