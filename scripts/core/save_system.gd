@@ -23,7 +23,7 @@ static func to_dict(s: GameState) -> Dictionary:
 		"prison": s.prison.to_dict(), "missions": s.missions.to_dict(),
 		"events": _keys_to_str(s.events), "event_timer": s.event_timer,
 		"tutorial_step": s.tutorial_step, "cosmetics": s.cosmetics.to_dict(), "rain_until": s.rain_until, "operation": s.operation.to_dict(), "weather_timer": s.weather_timer, "positions": _keys_to_str(s.positions),
-		"daily": s.daily.to_dict(), "chief": s.chief.to_dict(),
+		"daily": s.daily.to_dict(), "chief": s.chief.to_dict(), "station_name": s.station_name,
 	}
 
 static func _keys_to_str(d: Dictionary) -> Dictionary:
@@ -76,6 +76,7 @@ static func from_dict(d: Dictionary, data: GameData) -> GameState:
 	s.weather_timer = float(d.get("weather_timer", 0.0))
 	s.daily = DailyBonus.from_dict(d.get("daily", {}))
 	s.chief = Chief.from_dict(d.get("chief", {}))
+	s.station_name = str(d.get("station_name", ""))
 	s.tutorial_step = int(d.get("tutorial_step", 0 if d.get("version", 1) >= 2 else 99))
 	var pos: Dictionary = d.get("positions", {})
 	for k in pos:

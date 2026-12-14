@@ -19,10 +19,31 @@ var celebrate: Celebration
 var radio: RadioFeed
 var news: NewsPopup
 var daily: DailyPopup
+var title_screen: TitleScreen
 var chase: ChaseGame       # id -> painel de gestão (Task 11)
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#2b3a2e"))
+	var bg_layer := CanvasLayer.new()
+	bg_layer.layer = -1
+	add_child(bg_layer)
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bsh := Shader.new()
+	bsh.code = """shader_type canvas_item;
+void fragment() {
+	vec3 top = vec3(0.36, 0.62, 0.42);
+	vec3 bot = vec3(0.18, 0.40, 0.30);
+	vec3 c = mix(top, bot, UV.y);
+	float stripe = step(0.5, fract((UV.x * 0.5625 + UV.y) * 18.0));
+	c *= 1.0 - stripe * 0.05;
+	COLOR = vec4(c, 1.0);
+}"""
+	var bmat := ShaderMaterial.new()
+	bmat.shader = bsh
+	bg.material = bmat
+	bg_layer.add_child(bg)
 	var root := Control.new()
 	root.theme = UiKit.theme()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,8 +151,11 @@ void fragment() {
 	_refresh()
 	if Game.state.stations.is_empty():
 		open_panel("cities")
-	if Game.state.tutorial_step >= Tutorial.DONE:
-		daily.try_open.call_deferred()
+	title_screen = TitleScreen.new()
+	root.add_child(title_screen)
+	title_screen.closed.connect(func():
+		if Game.state.tutorial_step >= Tutorial.DONE:
+			daily.try_open())
 	for ev in Game.pending_events:
 		banner.push_event(ev)
 	Game.pending_events.clear()

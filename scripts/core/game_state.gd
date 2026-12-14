@@ -32,6 +32,7 @@ var rain_until := 0.0
 var weather_timer := 0.0
 var daily := DailyBonus.new()
 var chief := Chief.new()
+var station_name := ""       # nome da sua delegacia (escolhido no começo)
 var tz_seconds := 0            # fuso do celular (para o bônus diário virar à meia-noite)
 
 const RAIN_ROLL_EVERY := 240.0

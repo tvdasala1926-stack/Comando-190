@@ -24,6 +24,14 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 30:
 		await process_frame
+	var mode: String = a[4] if a.size() > 4 else ""
+	if mode == "title" or mode == "form":
+		if mode == "form":
+			main.title_screen._on_play()
+		for i in 30:
+			await process_frame
+	else:
+		main.title_screen.visible = false
 	if a.size() > 4 and a[4] == "flag":
 		main.flagrante.start(gs.active[0].uid)
 	elif a.size() > 4 and a[4] == "chase":

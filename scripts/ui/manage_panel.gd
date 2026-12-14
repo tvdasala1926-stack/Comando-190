@@ -26,9 +26,18 @@ func _ready() -> void:
 	sheet.add_child(v)
 	var head := HBoxContainer.new()
 	v.add_child(head)
-	title_l = UiKit.label(_title(), 36, UiKit.ACCENT)
-	title_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title_l)
+	var ribbon := PanelContainer.new()
+	var rs := UiKit.style(Color("#2f5fb3"), 24, Color("#0b1530"), 3)
+	rs.content_margin_left = 22
+	rs.content_margin_right = 22
+	rs.content_margin_top = 6
+	rs.content_margin_bottom = 8
+	ribbon.add_theme_stylebox_override("panel", rs)
+	ribbon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(ribbon)
+	title_l = UiKit.title(_title(), 40, Color.WHITE)
+	ribbon.add_child(title_l)
+	head.add_theme_constant_override("separation", 12)
 	var close_b := UiKit.button("", UiKit.BAD, 26, "cross")
 	close_b.pressed.connect(func(): visible = false; UiKit.play("close"))
 	head.add_child(close_b)

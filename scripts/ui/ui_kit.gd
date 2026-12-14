@@ -23,8 +23,10 @@ static func style(color: Color, radius := 22, border := Color.TRANSPARENT, bw :=
 	s.border_color = border
 	s.set_border_width_all(bw)
 	if depth > 0:
-		s.border_color = color.darkened(0.35)
-		s.border_width_bottom = depth
+		# Contorno escuro + "degrau" embaixo: visual de botão de jogo mobile.
+		s.border_color = color.darkened(0.45)
+		s.set_border_width_all(3)
+		s.border_width_bottom = depth + 2
 	s.shadow_color = Color(0, 0, 0, 0.28)
 	s.shadow_size = 6 if depth > 0 or radius >= 22 else 0
 	s.shadow_offset = Vector2(0, 3)
@@ -64,7 +66,7 @@ static func button(text: String, color := ACCENT, size := 26, icon_name := "") -
 	b.text = text
 	b.custom_minimum_size = Vector2(TOUCH, TOUCH)
 	b.add_theme_font_size_override("font_size", size)
-	var fg := Color("#1b2540") if color.get_luminance() > 0.55 else Color.WHITE
+	var fg := Color("#1b2540") if color.get_luminance() > 0.7 else Color.WHITE
 	for st in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(st, fg)
 	b.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.55))
@@ -84,9 +86,42 @@ static func button(text: String, color := ACCENT, size := 26, icon_name := "") -
 		b.icon = icon(icon_name)
 		b.expand_icon = true
 		b.add_theme_constant_override("icon_max_width", int(size * 1.4))
+	for st in ["font_outline_color"]:
+		b.add_theme_color_override(st, color.darkened(0.6) if fg == Color.WHITE else Color(1, 1, 1, 0.0))
+	b.add_theme_constant_override("outline_size", maxi(3, size / 6) if fg == Color.WHITE else 0)
+	var gloss := Gloss.new()
+	b.add_child(gloss)
 	b.button_down.connect(func(): _bounce(b))
 	b.pressed.connect(func(): play("click"))
 	return b
+
+## Brilho no alto do botão (parece plástico/vidro).
+class Gloss extends Control:
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		resized.connect(queue_redraw)
+	func _draw() -> void:
+		var b := get_parent() as Button
+		if b == null or b.disabled:
+			return
+		var down := b.is_pressed()
+		var r := Rect2(Vector2(7, 6), Vector2(size.x - 14, maxf(0.0, size.y * 0.38)))
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.16 if not down else 0.08)
+		sb.set_corner_radius_all(int(minf(16.0, r.size.y / 2.0)))
+		sb.corner_radius_bottom_left = 6
+		sb.corner_radius_bottom_right = 6
+		draw_style_box(sb, r)
+
+## Título com contorno grosso (estilo jogo).
+static func title(text: String, size := 40, color := ACCENT) -> Label:
+	var l := label(text, size, color)
+	l.add_theme_color_override("font_outline_color", Color("#0b1530"))
+	l.add_theme_constant_override("outline_size", maxi(6, size / 5))
+	l.add_theme_constant_override("shadow_offset_y", 4)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.45))
+	return l
 
 ## Pequeno "pulo" ao tocar.
 static func _bounce(c: Control) -> void:
@@ -103,7 +138,7 @@ static func play(name: String) -> void:
 
 ## Folha (painel) que sobe de baixo, com fundo escurecido.
 static func sheet_style() -> StyleBoxFlat:
-	var s := style(PANEL, 34, Color(1, 1, 1, 0.12), 2)
+	var s := style(PANEL, 38, Color("#4a6bb5"), 4)
 	s.corner_radius_bottom_left = 0
 	s.corner_radius_bottom_right = 0
 	s.shadow_size = 18

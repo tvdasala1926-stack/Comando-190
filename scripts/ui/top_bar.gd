@@ -10,6 +10,7 @@ var xp_bar: ProgressBar
 var city_l: Label
 var rep_l: Label
 var _last_money := -1
+var avatar: RivalFaces
 
 func _ready() -> void:
 	var bg := UiKit.style(UiKit.BG, 30)
@@ -25,16 +26,38 @@ func _ready() -> void:
 	var row1 := HBoxContainer.new()
 	row1.add_theme_constant_override("separation", 10)
 	v.add_child(row1)
-	# Dinheiro numa "pílula".
+	# Seu delegado (toque abre os ajustes).
+	var av := Button.new()
+	av.flat = true
+	av.custom_minimum_size = Vector2(84, 84)
+	av.focus_mode = Control.FOCUS_NONE
+	avatar = RivalFaces.new()
+	avatar.is_player = true
+	avatar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	av.add_child(avatar)
+	avatar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	av.pressed.connect(func(): settings_pressed.emit())
+	row1.add_child(av)
+	# Dinheiro numa "pílula" com moeda.
 	var mp := PanelContainer.new()
-	mp.add_theme_stylebox_override("panel", UiKit.style(Color(0, 0, 0, 0.3), 26))
+	var ms := UiKit.style(Color("#0b1530"), 30, Color("#ffcf3a", 0.6), 3)
+	ms.content_margin_left = 8
+	mp.add_theme_stylebox_override("panel", ms)
 	mp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row1.add_child(mp)
-	money_l = UiKit.label("$ 0", 34, UiKit.ACCENT)
-	mp.add_child(money_l)
+	var mh := HBoxContainer.new()
+	mh.add_theme_constant_override("separation", 8)
+	mp.add_child(mh)
+	var coin := CoinIcon.new(46)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mh.add_child(coin)
+	money_l = UiKit.title("$ 0", 32, Color("#ffd447"))
+	money_l.clip_text = true
+	money_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mh.add_child(money_l)
 	# Nível com estrela e barra de XP.
 	var lp := PanelContainer.new()
-	lp.add_theme_stylebox_override("panel", UiKit.style(Color(0, 0, 0, 0.3), 26))
+	lp.add_theme_stylebox_override("panel", UiKit.style(Color("#0b1530"), 30, Color("#7fd6ff", 0.5), 3))
 	row1.add_child(lp)
 	var lh := HBoxContainer.new()
 	lp.add_child(lh)
@@ -48,12 +71,12 @@ func _ready() -> void:
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 2)
 	lh.add_child(lv)
-	level_l = UiKit.label("Nível 1", 24)
+	level_l = UiKit.title("Nível 1", 22, Color.WHITE)
 	lv.add_child(level_l)
 	xp_bar = ProgressBar.new()
-	xp_bar.custom_minimum_size = Vector2(150, 14)
+	xp_bar.custom_minimum_size = Vector2(120, 14)
 	xp_bar.show_percentage = false
-	var fill := UiKit.style(UiKit.ACCENT, 7)
+	var fill := UiKit.style(Color("#7fd6ff"), 7)
 	fill.shadow_size = 0
 	fill.content_margin_top = 0
 	fill.content_margin_bottom = 0
@@ -82,7 +105,7 @@ func _ready() -> void:
 	row2.add_child(cp)
 	var ch := HBoxContainer.new()
 	cp.add_child(ch)
-	city_l = UiKit.label("", 28)
+	city_l = UiKit.title("", 28, Color.WHITE)
 	city_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	city_l.clip_text = true
 	ch.add_child(city_l)
@@ -110,6 +133,8 @@ func refresh() -> void:
 		tw.tween_property(money_l, "scale", Vector2.ONE, 0.15)
 	_last_money = s.money
 	level_l.text = "Nível %d" % s.level
+	if avatar:
+		avatar.queue_redraw()
 	xp_bar.max_value = Progression.xp_to_next(s.level)
 	xp_bar.value = s.xp
 	city_l.text = Game.data.city(Game.current_city).name

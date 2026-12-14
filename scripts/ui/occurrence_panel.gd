@@ -43,7 +43,7 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	sheet.add_child(v)
-	_title = UiKit.label("", 34, UiKit.ACCENT)
+	_title = UiKit.title("", 36, UiKit.ACCENT)
 	v.add_child(_title)
 	var info := HBoxContainer.new()
 	info.add_theme_constant_override("separation", 12)

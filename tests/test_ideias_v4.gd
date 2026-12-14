@@ -84,3 +84,8 @@ func test_sem_reforco_sem_outra_cidade() -> void:
 	gs.open_station(1)
 	var uid := gs.spawn_now(1, "roubo_supermercado", T0)
 	assert_true(gs.reinforce_offer(uid, {}, T0).is_empty())
+
+func test_nome_da_delegacia_salva() -> void:
+	gs.station_name = "1ª DP Esperança"
+	var back := SaveSystem.from_dict(SaveSystem.to_dict(gs), gs.data)
+	assert_eq(back.station_name, "1ª DP Esperança")

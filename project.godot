@@ -6,7 +6,12 @@ config_version=5
 config/name="Comando 190"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/brand/icon.png"
+boot_splash/bg_color=Color(0.04, 0.06, 0.19, 1)
+boot_splash/image="res://assets/brand/splash.png"
+boot_splash/fullsize=true
+boot_splash/use_filter=true
+boot_splash/show_image=true
 
 [autoload]
 
