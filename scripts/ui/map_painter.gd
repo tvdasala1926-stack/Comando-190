@@ -48,26 +48,42 @@ static func draw_ops(layout: Dictionary) -> Array:
 			var b: Dictionary = cell.building
 			if b.is_empty():
 				var g: Texture2D = cat.texture(cell.ground)
-				ops.append({"tex": g, "pos": c - Vector2(g.get_width() / 2.0, cell.anchor_y)})
+				ops.append({"tex": g, "pos": c - Vector2(g.get_width() / 2.0, cell.anchor_y), "d": s})
 				if cell.prop != "":
 					var p: Texture2D = cat.texture(cell.prop)
-					ops.append({"tex": p, "pos": c - Vector2(p.get_width() / 2.0, p.get_height() - 6.0)})
+					ops.append({"tex": p, "pos": c - Vector2(p.get_width() / 2.0, p.get_height() - 6.0), "d": s})
 				continue
 			# Prédio: o térreo já tem a calçada embaixo.
 			var base: Texture2D = cat.texture(b.base)
 			var bp := c - Vector2(base.get_width() / 2.0, base.get_height() - BASE_DEPTH)
-			ops.append({"tex": base, "pos": bp})
+			ops.append({"tex": base, "pos": bp, "d": s})
 			var k := 0
 			for f in b.floors:
 				k += 1
-				ops.append({"tex": cat.texture(f), "pos": bp + Vector2(FLOOR_DX, -FLOOR_H * k)})
+				ops.append({"tex": cat.texture(f), "pos": bp + Vector2(FLOOR_DX, -FLOOR_H * k), "d": s})
 			if b.roof != "":
-				ops.append({"tex": cat.texture(b.roof), "pos": bp + Vector2(FLOOR_DX, -FLOOR_H * k + 2.0)})
+				ops.append({"tex": cat.texture(b.roof), "pos": bp + Vector2(FLOOR_DX, -FLOOR_H * k + 2.0), "d": s})
 	return ops
 
-static func draw_city(ci: CanvasItem, layout: Dictionary, ops: Array) -> void:
+## Desenha o mapa intercalando sprites móveis ({tex, pos, d, mod?}) na profundidade certa.
+## Um sprite na profundidade d é desenhado depois de tudo com profundidade <= d.
+static func draw_city(ci: CanvasItem, ops: Array, dyn: Array = []) -> void:
+	dyn.sort_custom(func(a, b): return a.d < b.d)
+	var j := 0
 	for op in ops:
+		while j < dyn.size() and dyn[j].d < op.d:
+			_draw_dyn(ci, dyn[j])
+			j += 1
 		ci.draw_texture(op.tex, op.pos)
+	while j < dyn.size():
+		_draw_dyn(ci, dyn[j])
+		j += 1
+
+static func _draw_dyn(ci: CanvasItem, it: Dictionary) -> void:
+	if it.has("rect"):
+		ci.draw_rect(it.rect, it.color)
+	else:
+		ci.draw_texture(it.tex, it.pos, it.get("mod", Color.WHITE))
 
 ## Rótulos dos locais em "pílulas" arredondadas.
 static func draw_labels(ci: CanvasItem, city: Dictionary, layout: Dictionary, owned: bool, font: Font) -> void:

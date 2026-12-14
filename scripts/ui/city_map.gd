@@ -16,6 +16,8 @@ var layout: Dictionary = {}
 var _ops: Array = []
 var _font: Font = preload("res://assets/fonts/Fredoka.ttf")
 var _balloons := {}            # uid -> Balloon
+var _traffic: Array = []       # carros civis
+var _routes := {}              # uid -> rota da viatura
 var _touches := {}             # index -> posição
 var _press_pos := Vector2.ZERO
 var _moved := false
@@ -29,6 +31,7 @@ func show_city(city_id: int) -> void:
 	city = Game.data.city(city_id)
 	layout = CityLayout.build(city)
 	_ops = MapPainter.draw_ops(layout)
+	_build_traffic()
 	for b in _balloons.values():
 		b.queue_free()
 	_balloons.clear()
@@ -54,7 +57,7 @@ func _process(_d: float) -> void:
 	if city.is_empty():
 		return
 	_sync_balloons()
-	queue_redraw()
+	ground.queue_redraw()
 
 func _sync_balloons() -> void:
 	var seen := {}
@@ -88,34 +91,85 @@ func _station_loc() -> Dictionary:
 func _draw_ground() -> void:
 	if city.is_empty():
 		return
-	MapPainter.draw_city(ground, layout, _ops)
+	MapPainter.draw_city(ground, _ops, _vehicles())
 	MapPainter.draw_labels(ground, city, layout, Game.state.stations.has(city.id), _font)
 
-## Viaturas animadas indo até a ocorrência e voltando.
-func _draw() -> void:
+## Sprites móveis da cena: viaturas em missão e trânsito.
+func _vehicles() -> Array:
+	var out: Array = []
+	var cat := AssetCatalog.load_default()
+	var now := Game.now()
+	var n: int = layout.size
+	# Trânsito: cada carro vai e volta numa rota fixa.
+	for car in _traffic:
+		var period: float = car.period
+		var t := fmod(now + car.phase, period * 2.0) / period
+		if t > 1.0:
+			t = 2.0 - t
+		var sp := RoadPath.sample(car.path, t)
+		var dir: String = sp.dir
+		if fmod(now + car.phase, period * 2.0) > period:
+			dir = _reverse(dir)
+		_add_car(out, cat.texture(cat.civil[car.model].get(dir, "")), sp, car.lane, car.path, t, dir)
+	# Viaturas: 1/3 ida, 1/3 no local (giroflex), 1/3 volta.
 	var st := _station_loc()
 	if st.is_empty():
-		return
-	var home := MapPainter.tile_center(int(st.x), int(st.y))
-	var now := Game.now()
+		return out
 	for o in Game.state.active:
 		if o.city_id != city.id or not o.dispatched:
 			continue
 		var b: Balloon = _balloons.get(o.uid)
 		if b == null:
 			continue
-		var target := MapPainter.tile_center(int(o.location.x), int(o.location.y))
+		if not _routes.has(o.uid):
+			_routes[o.uid] = RoadPath.route(Vector2i(int(st.x), int(st.y)), Vector2i(int(o.location.x), int(o.location.y)), n)
+		var path: Array[Vector2i] = _routes[o.uid]
 		var total := maxf(0.1, o.ends_at - b.started_at)
-		var t := clampf((now - b.started_at) / total, 0.0, 1.0)
-		var leg := t * 3.0       # 1/3 ida, 1/3 no local, 1/3 volta
-		var p := home.lerp(target, clampf(leg, 0, 1)) if leg < 2.0 else target.lerp(home, clampf(leg - 2.0, 0, 1))
-		_draw_car(p, int(now * 4) % 2 == 0)
+		var leg := clampf((now - b.started_at) / total, 0.0, 1.0) * 3.0
+		var t := clampf(leg, 0.0, 1.0) if leg < 2.0 else 1.0 - clampf(leg - 2.0, 0.0, 1.0)
+		var sp := RoadPath.sample(path, t)
+		var dir: String = sp.dir if leg < 2.0 else _reverse(sp.dir)
+		var p := _add_car(out, cat.texture(cat.police(dir)), sp, 1.0, path, t, dir)
+		var on := int(now * 6) % 2 == 0
+		out.append({"rect": Rect2(p.pos + Vector2(-9, -30), Vector2(8, 6)), "color": Color.RED if on else Color.BLUE, "d": p.d})
+		out.append({"rect": Rect2(p.pos + Vector2(1, -30), Vector2(8, 6)), "color": Color.BLUE if on else Color.RED, "d": p.d})
+	for uid in _routes.keys():
+		if not _balloons.has(uid):
+			_routes.erase(uid)
+	return out
 
-func _draw_car(p: Vector2, flash: bool) -> void:
-	draw_rect(Rect2(p - Vector2(18, 10), Vector2(36, 18)), Color("#f4f4f4"))
-	draw_rect(Rect2(p - Vector2(18, 10), Vector2(36, 6)), Color("#1c2f5a"))
-	draw_rect(Rect2(p - Vector2(8, 16), Vector2(8, 6)), Color.RED if flash else Color.BLUE)
-	draw_rect(Rect2(p - Vector2(0, 16), Vector2(8, 6)), Color.BLUE if flash else Color.RED)
+func _add_car(out: Array, tex: Texture2D, sp: Dictionary, lane: float, path: Array[Vector2i], t: float, dir: String) -> Dictionary:
+	if tex == null:
+		return {"pos": sp.pos, "d": 0}
+	# Mão de direção: desloca para a direita de quem anda.
+	var side := {"SE": Vector2(-14, 7), "NW": Vector2(14, -7), "SW": Vector2(-14, -7), "NE": Vector2(14, 7)}
+	var pos: Vector2 = sp.pos + side.get(dir, Vector2.ZERO) * lane
+	var f := clampf(t, 0.0, 1.0) * (path.size() - 1)
+	var tile: Vector2i = path[mini(int(ceil(f)), path.size() - 1)]
+	var it := {"tex": tex, "pos": pos - Vector2(tex.get_width() / 2.0, tex.get_height() * 0.7), "d": tile.x + tile.y}
+	out.append(it)
+	return {"pos": pos, "d": it.d}
+
+static func _reverse(dir: String) -> String:
+	return {"SE": "NW", "NW": "SE", "SW": "NE", "NE": "SW"}.get(dir, dir)
+
+func _build_traffic() -> void:
+	_traffic.clear()
+	_routes.clear()
+	var n: int = layout.size
+	var models := AssetCatalog.load_default().civil.keys()
+	models.erase("ambulance")
+	var count := 3 + int(city.id) * 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(city.id) * 7919
+	for i in count:
+		var a := Vector2i(rng.randi_range(0, n - 1), rng.randi_range(0, n - 1))
+		var b := Vector2i(rng.randi_range(0, n - 1), rng.randi_range(0, n - 1))
+		var path := RoadPath.route(a, b, n)
+		if path.size() < 4:
+			continue
+		_traffic.append({"path": path, "model": models[rng.randi() % models.size()],
+			"period": path.size() / rng.randf_range(1.2, 2.0), "phase": rng.randf() * 60.0, "lane": 1.0})
 
 # ---------- Toque: arrastar, pinça, tocar no balão ----------
 
