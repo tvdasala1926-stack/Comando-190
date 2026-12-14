@@ -88,5 +88,23 @@
   "speed": 2.5,
   "requires_upgrade": "hangar",
   "requires_level": 0
+ },
+ {
+  "code": "Ad",
+  "name": "Adestrador",
+  "kind": "police",
+  "price": 3000,
+  "speed": 0,
+  "requires_upgrade": "canil",
+  "requires_level": 0
+ },
+ {
+  "code": "K9",
+  "name": "Cão farejador",
+  "kind": "k9",
+  "price": 5000,
+  "speed": 0,
+  "requires_upgrade": "canil",
+  "requires_level": 0
  }
 ]

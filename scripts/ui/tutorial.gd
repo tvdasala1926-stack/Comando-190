@@ -65,7 +65,7 @@ func _process(_d: float) -> void:
 				_go(step + 1)
 				return
 	# Some quando um painel cobre a tela (exceto o passo da ficha).
-	var covered: bool = main != null and main.panels.values().any(func(p): return p.visible)
+	var covered: bool = main != null and (main.panels.values().any(func(p): return p.visible) or main.flagrante.visible or main.chase.visible)
 	visible = not covered or s.wait == "station"
 	if main != null and main.occ_panel.visible and s.wait != "dispatch":
 		visible = false

@@ -13,7 +13,9 @@ var top_bar
 var banner
 var bottom_nav
 var occ_panel
-var panels := {}       # id -> painel de gestão (Task 11)
+var panels := {}
+var flagrante: FlagranteGame
+var chase: ChaseGame       # id -> painel de gestão (Task 11)
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#2b3a2e"))
@@ -34,6 +36,8 @@ func _ready() -> void:
 	top.add_child(pad)
 	top_bar = TopBar.instantiate()
 	top.add_child(top_bar)
+	var k9 := K9Bar.new()
+	top.add_child(k9)
 	banner = Banner.instantiate()
 	top.add_child(banner)
 
@@ -62,6 +66,13 @@ func _ready() -> void:
 	root.add_child(sp)
 	panels["settings"] = sp
 	top_bar.settings_pressed.connect(func(): open_panel("settings"))
+
+	flagrante = FlagranteGame.new()
+	root.add_child(flagrante)
+	chase = ChaseGame.new()
+	root.add_child(chase)
+	occ_panel.chase_started.connect(func(id): chase.start(id))
+	Game.game_event.connect(_on_minigame_event)
 
 	var tut := Tutorial.new()
 	tut.main = self
@@ -118,3 +129,11 @@ func open_panel(id: String) -> void:
 		p.visible = false
 	if panels.has(id):
 		panels[id].open()
+
+func _on_minigame_event(ev: Dictionary) -> void:
+	if ev.type != "flagrante" or ev.city_id != Game.current_city:
+		return
+	if chase.visible or flagrante.visible or occ_panel.visible:
+		Game.state.resolve_flagrante(ev.uid, false)
+		return
+	flagrante.start(ev.uid)

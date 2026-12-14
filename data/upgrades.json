@@ -92,5 +92,19 @@
   ],
   "effect_per_level": 1,
   "desc": "Atende ocorrências sozinha e rende com o app fechado"
+ },
+ {
+  "id": "canil",
+  "name": "Canil K9",
+  "max_level": 5,
+  "costs": [
+   15000,
+   60000,
+   200000,
+   700000,
+   2000000
+  ],
+  "effect_per_level": 2,
+  "desc": "Unidade K9: +2 vagas de cão por nível e busca mais rápida"
  }
 ]

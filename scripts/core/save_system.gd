@@ -56,6 +56,7 @@ static func from_dict(d: Dictionary, data: GameData) -> GameState:
 			"ends_at": float(o.ends_at), "chance": float(o.chance),
 			"prank": bool(o.get("prank", false)), "call": str(o.get("call", "")),
 			"unit_ids": o.get("unit_ids", []).map(func(x): return int(x)), "auto": bool(o.get("auto", false)),
+			"arrive_at": float(o.get("arrive_at", 0.0)), "flag": str(o.get("flag", "skip")), "chase_bonus": bool(o.get("chase_bonus", false)),
 		})
 	for m in d.get("log", []):
 		s.log.append(str(m))

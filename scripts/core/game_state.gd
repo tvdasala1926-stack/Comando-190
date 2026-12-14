@@ -34,6 +34,12 @@ const CENTRAL_OFFLINE := 0.2   # fração do pagamento médio P por minuto, por 
 const TIRED_SLOWDOWN := 1.3
 const CELL_FULL_PAY := 0.7
 const PRISONERS := {"P": 0, "M": 1, "G": 2, "Gig": 3}
+const K9_SPECIAL_CHANCE := 0.35
+const FLAGRANTE_CHANCE := 0.35
+const FLAGRANTE_BONUS := 0.25
+const CHASE_REWARD := 1.5
+const CHASE_IDS := ["perseguicao"]
+const K9_FINDS := ["drogas escondidas", "armas num terreno", "dinheiro do tráfico", "um carregamento ilegal"]
 
 func _init(p_data: GameData = null, seed_value: int = 0) -> void:
 	data = p_data if p_data != null else GameData.load_default()
@@ -109,7 +115,7 @@ func spawn_now(city_id: int, occ_id: String, now: float, prank := false) -> int:
 		"expires_at": now + DispatchRules.time_limit(occ.size),
 		"dispatched": false, "sent": {}, "ends_at": 0.0, "chance": 0.0,
 		"prank": prank, "call": Calls.make_text(occ, loc.name, city_id, prank, rng, data.calls),
-		"unit_ids": [], "auto": false,
+		"unit_ids": [], "auto": false, "arrive_at": 0.0, "flag": "", "chase_bonus": false,
 	}
 	next_uid += 1
 	active.append(o)
@@ -150,6 +156,31 @@ func dispatch(uid: int, sent: Dictionary, now: float) -> String:
 	o.ends_at = ends
 	o.unit_ids = ids
 	o.chance = minf(1.0, DispatchRules.success_chance(occ.required, clean) + st.rank_bonus(ids))
+	o.arrive_at = now + secs / 3.0
+	return ""
+
+## Resultado do minijogo do flagrante.
+func resolve_flagrante(uid: int, hit: bool) -> String:
+	var o := find_active(uid)
+	if o.is_empty() or o.flag != "offered":
+		return "Sem flagrante"
+	o.flag = "hit" if hit else "miss"
+	if hit:
+		o.chance = minf(1.0, o.chance + FLAGRANTE_BONUS)
+	return ""
+
+func can_chase(uid: int) -> bool:
+	var o := find_active(uid)
+	return not o.is_empty() and not o.dispatched and o.occ_id in CHASE_IDS
+
+## Resultado do minijogo da perseguição (a equipe já foi enviada).
+func resolve_chase(uid: int, won: bool) -> String:
+	var o := find_active(uid)
+	if o.is_empty() or not o.dispatched:
+		return "Sem perseguição"
+	if won:
+		o.chance = 1.0
+		o.chase_bonus = true
 	return ""
 
 ## O jogador diz que a ligação é trote.
@@ -232,6 +263,20 @@ func tick(now: float) -> Array:
 		stations[cid].release_due(int(now))
 		stations[cid].rest(dt, int(now))
 
+	# 1b. Equipe chegou: às vezes dá pra pegar em flagrante (só app aberto, não central).
+	for o in active:
+		if o.dispatched and o.flag == "" and not o.auto and not o.prank and now >= o.arrive_at:
+			if not was_closed and rng.randf() < FLAGRANTE_CHANCE:
+				o.flag = "offered"
+				ev.append({"type": "flagrante", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id})
+			else:
+				o.flag = "skip"
+
+	# 2a. Unidade K9 procura (só com o app aberto).
+	if not was_closed:
+		for cid in stations:
+			ev.append_array(_k9(cid, dt, now))
+
 	# 2b. Presídio, missões do dia e renda com o app fechado.
 	var pr := prison.process(stations, now, dt)
 	if pr.count > 0:
@@ -302,6 +347,27 @@ func tick(now: float) -> Array:
 	ev.append_array(_ranking_changes())
 	for e in ev:
 		missions.on_event(e, data)
+	return ev
+
+func _k9(cid: int, dt: float, now: float) -> Array:
+	var st: Station = stations[cid]
+	var rate := st.k9_rate()
+	if rate <= 0.0:
+		return []
+	st.k9_progress += rate * dt
+	if st.k9_progress < 100.0:
+		return []
+	st.k9_progress = 0.0
+	if rng.randf() < K9_SPECIAL_CHANCE:
+		var uid := spawn_now(cid, "deposito_trafico", now)
+		_log("K9 achou um depósito do tráfico!")
+		return [{"type": "spawned", "uid": uid, "city_id": cid, "occ_id": "deposito_trafico", "place": find_active(uid).location.name, "k9": true}]
+	var what: String = K9_FINDS[rng.randi() % K9_FINDS.size()]
+	var gained := int(400 * pow(cid, 1.8))
+	money += gained
+	_log("K9 achou %s! (+$%d)" % [what, gained])
+	var ev: Array = [{"type": "k9_found", "city_id": cid, "what": what, "money": gained}]
+	ev.append_array(gain_xp(20 * cid))
 	return ev
 
 func _spawn_boost(cid: int, now: float) -> Dictionary:
@@ -401,6 +467,8 @@ func _resolve(o: Dictionary) -> Array:
 			mult *= CELL_FULL_PAY
 		if o.get("auto", false):
 			mult *= CENTRAL_PAY
+		if o.get("chase_bonus", false):
+			mult *= CHASE_REWARD
 		var ends: float = o.ends_at
 		if not event_in(o.city_id, ends).is_empty():
 			mult *= CityEvents.REWARD_MULT

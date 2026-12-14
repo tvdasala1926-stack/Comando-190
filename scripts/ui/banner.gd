@@ -28,8 +28,11 @@ func push_event(ev: Dictionary) -> void:
 	var color := UiKit.PANEL
 	match ev.type:
 		"spawned":
-			text = ("Fugiu! %s — %s" if ev.get("chain", false) else "%s — %s") % [occ.name, ev.place]
+			text = ("Fugiu! %s — %s" if ev.get("chain", false) else ("K9 farejou! %s — %s" if ev.get("k9", false) else "%s — %s")) % [occ.name, ev.place]
 			color = Color("#b3261e")
+		"k9_found":
+			text = "K9 achou %s! +%s" % [ev.what, UiKit.money(ev.money)]
+			color = Color("#1f7a3a")
 		"prank_spotted":
 			text = "Era trote mesmo! +%s" % UiKit.money(ev.money)
 			color = Color("#1f7a3a")
@@ -80,7 +83,7 @@ func push_event(ev: Dictionary) -> void:
 			color = Color("#8a6a00")
 		_:
 			return
-	var icons := {"prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation"}
+	var icons := {"k9_found": "target", "prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation"}
 	_queue.append({"ev": ev, "text": text, "color": color, "icon": icons.get(ev.type, "")})
 	if _current.is_empty():
 		_next()
@@ -106,7 +109,7 @@ func _next() -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(self, "modulate:a", 1.0, 0.15)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var snd := {"spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up", "promoted": "level_up", "offline": "coins2", "prison": "door", "event": "unlock", "rival_defeat": "success", "taunt": "error"}
+	var snd := {"k9_found": "coins2", "spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up", "promoted": "level_up", "offline": "coins2", "prison": "door", "event": "unlock", "rival_defeat": "success", "taunt": "error"}
 	if snd.has(_current.ev.type):
 		UiKit.play(snd[_current.ev.type])
 	if _current.ev.type == "spawned" and str(_current.ev.get("occ_id", "")).begins_with("briga"):

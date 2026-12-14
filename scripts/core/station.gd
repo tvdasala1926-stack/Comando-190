@@ -4,7 +4,9 @@ extends RefCounted
 
 const BASE_POLICE := 4
 const BASE_VEHICLES := 2
-const UPGRADE_NAMES := {"heliponto": "Heliponto", "hangar": "Hangar", "academia": "Academia"}
+const UPGRADE_NAMES := {"heliponto": "Heliponto", "hangar": "Hangar", "academia": "Academia", "canil": "Canil K9"}
+const K9_BASE_RATE := 0.15     # % da barra por segundo, por dupla cão+adestrador
+const K9_LEVEL_BONUS := 0.25
 const RANKS := ["Soldado", "Sargento", "Tenente", "Capitão"]
 const RANK_AT := [0, 3, 8, 15]          # missões para cada patente
 const RANK_BONUS := 0.03                # chance extra por patente
@@ -15,12 +17,13 @@ const EXHAUSTED := 100.0
 const REST_BASE := 0.4                  # por segundo
 const REST_PER_LEVEL := 0.2
 const BASE_CELL := 4
-const VEHICLE_CODES := ["M", "V", "VR", "B", "H", "A"]   # veículos não cansam
+const VEHICLE_CODES := ["M", "V", "VR", "B", "H", "A", "K9"]   # veículos e cães não cansam
 
 var city_id := 0
 var units: Array = []          # {id, code, busy_until, fatigue, missions, rank, captain_stays}
 var prisoners: Array = []      # tamanho da ocorrência de cada preso na cela
 var pending_captains: Array = []  # ids esperando a escolha tática/patrulha
+var k9_progress := 0.0         # barra de busca da unidade K9 (0..100)
 var upgrades := {}             # id -> nível
 var _next_id := 1
 
@@ -60,6 +63,8 @@ func can_buy(code: String, money: int, chief_level: int, data: GameData) -> Stri
 		return "Sem vaga no alojamento"
 	if u.kind == "vehicle" and count_kind("vehicle", data) >= vehicle_capacity(data):
 		return "Sem vaga na garagem"
+	if u.kind == "k9" and count_kind("k9", data) >= int(upgrades.get("canil", 0)) * data.upgrade("canil").effect_per_level:
+		return "Sem vaga no canil"
 	if money < u.price:
 		return "Dinheiro insuficiente"
 	return ""
@@ -162,6 +167,14 @@ func choose_captain(id: int, tactical: bool) -> void:
 	else:
 		u.captain_stays = true
 
+## Velocidade da busca K9 (% por segundo): duplas cão + adestrador livres, canil melhor = mais rápido.
+func k9_rate() -> float:
+	var lvl := int(upgrades.get("canil", 0))
+	if lvl == 0:
+		return 0.0
+	var pairs := mini(count_code("K9"), count_code("Ad"))
+	return K9_BASE_RATE * pairs * (1.0 + K9_LEVEL_BONUS * (lvl - 1))
+
 func cell_capacity(data: GameData) -> int:
 	return BASE_CELL + int(upgrades.get("carceragem", 0)) * data.upgrade("carceragem").effect_per_level
 
@@ -193,7 +206,7 @@ func apply_upgrade(id: String) -> void:
 
 func to_dict() -> Dictionary:
 	return {"city_id": city_id, "units": units.duplicate(true), "upgrades": upgrades.duplicate(), "next_id": _next_id,
-		"prisoners": prisoners.duplicate(), "pending_captains": pending_captains.duplicate()}
+		"prisoners": prisoners.duplicate(), "pending_captains": pending_captains.duplicate(), "k9_progress": k9_progress}
 
 static func from_dict(d: Dictionary) -> Station:
 	var s := Station.new(int(d.get("city_id", 0)))
@@ -209,6 +222,7 @@ static func from_dict(d: Dictionary) -> Station:
 	for k in up:
 		s.upgrades[k] = int(up[k])
 	s._next_id = int(d.get("next_id", s.units.size() + 1))
+	s.k9_progress = float(d.get("k9_progress", 0.0))
 	for p in d.get("prisoners", []):
 		s.prisoners.append(str(p))
 	for id in d.get("pending_captains", []):

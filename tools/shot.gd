@@ -24,7 +24,13 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 30:
 		await process_frame
-	if a.size() > 4 and a[4] == "occ":
+	if a.size() > 4 and a[4] == "flag":
+		main.flagrante.start(gs.active[0].uid)
+	elif a.size() > 4 and a[4] == "chase":
+		main.chase.start(gs.active[0].uid)
+		for i in 60:
+			await process_frame
+	elif a.size() > 4 and a[4] == "occ":
 		main.occ_panel.open(gs.active[1].uid)
 		main.occ_panel.press_minimum()
 	elif a.size() > 4 and a[4] != "":

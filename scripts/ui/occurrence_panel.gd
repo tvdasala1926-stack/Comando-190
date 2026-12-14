@@ -13,6 +13,8 @@ var _error: Label
 var _counts := {}   # code -> Label
 var _frees := {}    # code -> Label (livres, atualiza sozinho)
 var _call: Label
+var _chase_b: Button
+signal chase_started(uid: int)
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -77,6 +79,10 @@ func _ready() -> void:
 	var close_b := UiKit.button("Fechar", UiKit.GREY)
 	close_b.pressed.connect(close)
 	actions.add_child(close_b)
+	_chase_b = UiKit.button("PERSEGUIR VOCÊ MESMO!", UiKit.BAD, 26)
+	_chase_b.pressed.connect(_chase)
+	v.add_child(_chase_b)
+	v.move_child(_chase_b, actions.get_index())
 	var prank_b := UiKit.button("É trote!", Color("#f07b2c"), 24)
 	prank_b.pressed.connect(_prank)
 	actions.add_child(prank_b)
@@ -101,6 +107,7 @@ func open(p_uid: int) -> void:
 	_error.text = ""
 	_build_rows()
 	_update()
+	_chase_b.visible = Game.state.can_chase(uid)
 	visible = true
 
 func close() -> void:
@@ -126,6 +133,8 @@ func _free() -> Dictionary:
 func _codes() -> Array:
 	var codes: Array = []
 	for u in Game.data.units:
+		if u.kind == "k9":
+			continue
 		if _occ.required.has(u.code) or _free().get(u.code, 0) > 0:
 			codes.append(u.code)
 	return codes
@@ -222,3 +231,15 @@ func _best_rank_bonus(o: Dictionary) -> float:
 				ids.append(u.id)
 				left -= 1
 	return st.rank_bonus(ids)
+
+## Envia a equipe escolhida (ou o mínimo livre) e abre o minijogo.
+func _chase() -> void:
+	if sent.is_empty() or sent.values().all(func(n): return n == 0):
+		press_minimum()
+	var id := uid
+	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()), "siren")
+	if why != "":
+		_error.text = why
+		return
+	close()
+	chase_started.emit(id)
