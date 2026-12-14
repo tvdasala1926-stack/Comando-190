@@ -17,6 +17,8 @@ var _ops: Array = []
 var _font: Font = preload("res://assets/fonts/Fredoka.ttf")
 var _balloons := {}            # uid -> Balloon
 var _traffic: Array = []       # carros civis
+var _night: Node2D
+var _lamps: Array = []         # posições dos postes (brilham à noite)
 var _routes := {}              # uid -> rota da viatura
 var _touches := {}             # index -> posição
 var _press_pos := Vector2.ZERO
@@ -26,12 +28,22 @@ var _tween: Tween
 
 func _ready() -> void:
 	ground.draw.connect(_draw_ground)
+	_night = Node2D.new()
+	add_child(_night)
+	move_child(_night, ground.get_index() + 1)
+	_night.draw.connect(_draw_night)
 
 func show_city(city_id: int) -> void:
 	city = Game.data.city(city_id)
 	layout = CityLayout.build(city)
 	_ops = MapPainter.draw_ops(layout)
 	_build_traffic()
+	_lamps.clear()
+	var cat := AssetCatalog.load_default()
+	for key in layout.cells:
+		var prop: String = layout.cells[key].prop
+		if prop == cat.props.get("lamp_a", "-") or prop == cat.props.get("lamp_b", "-"):
+			_lamps.append(MapPainter.tile_center(key.x, key.y) - Vector2(0, 40))
 	for b in _balloons.values():
 		b.queue_free()
 	_balloons.clear()
@@ -58,6 +70,7 @@ func _process(_d: float) -> void:
 		return
 	_sync_balloons()
 	ground.queue_redraw()
+	_night.queue_redraw()
 
 func _sync_balloons() -> void:
 	var seen := {}
@@ -93,6 +106,18 @@ func _draw_ground() -> void:
 		return
 	MapPainter.draw_city(ground, _ops, _vehicles())
 	MapPainter.draw_labels(ground, city, layout, Game.state.stations.has(city.id), _font)
+
+## Noite: escurece o mapa e acende os postes.
+func _draw_night() -> void:
+	var d := DayCycle.darkness(Game.now())
+	if d <= 0.01 or city.is_empty():
+		return
+	var b := MapPainter.bounds(city).grow(2000)
+	_night.draw_rect(b, Color(0.04, 0.06, 0.22, 0.5 * d))
+	for p in _lamps:
+		_night.draw_circle(p, 46, Color(1, 0.85, 0.4, 0.10 * d))
+		_night.draw_circle(p, 26, Color(1, 0.9, 0.5, 0.18 * d))
+		_night.draw_circle(p, 8, Color(1, 0.95, 0.7, 0.8 * d))
 
 ## Sprites móveis da cena: viaturas em missão e trânsito.
 func _vehicles() -> Array:

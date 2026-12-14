@@ -3,7 +3,7 @@ extends PanelContainer
 
 signal nav(id: String)
 
-const ITEMS := [["team", "Equipe", "multiplayer"], ["fleet", "Frota", "wrench"], ["station", "Base", "home"], ["ranking", "Ranking", "trophy"], ["cities", "Cidades", "menuGrid"]]
+const ITEMS := [["team", "Equipe", "multiplayer"], ["fleet", "Frota", "wrench"], ["station", "Base", "home"], ["missions", "Missões", "target"], ["ranking", "Ranking", "trophy"], ["cities", "Cidades", "menuGrid"]]
 
 func _ready() -> void:
 	var bg := UiKit.style(UiKit.BG, 30)
@@ -14,10 +14,10 @@ func _ready() -> void:
 	bg.content_margin_right = 10
 	add_theme_stylebox_override("panel", bg)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 8)
+	h.add_theme_constant_override("separation", 6)
 	add_child(h)
 	for it in ITEMS:
-		var b := UiKit.button(it[1], UiKit.CARD, 20, it[2])
+		var b := UiKit.button(it[1], UiKit.CARD, 17, it[2])
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.add_theme_constant_override("icon_max_width", 40)

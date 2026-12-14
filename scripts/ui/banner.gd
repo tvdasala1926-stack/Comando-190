@@ -23,12 +23,44 @@ func _ready() -> void:
 ## Recebe um evento do jogo e decide se vira aviso.
 func push_event(ev: Dictionary) -> void:
 	var occ := Game.data.occurrence(ev.get("occ_id", ""))
+	var city_name: String = Game.data.city(int(ev.get("city_id", 1))).get("name", "")
 	var text := ""
 	var color := UiKit.PANEL
 	match ev.type:
 		"spawned":
-			text = "%s — %s" % [occ.name, ev.place]
+			text = ("Fugiu! %s — %s" if ev.get("chain", false) else "%s — %s") % [occ.name, ev.place]
 			color = Color("#b3261e")
+		"prank_spotted":
+			text = "Era trote mesmo! +%s" % UiKit.money(ev.money)
+			color = Color("#1f7a3a")
+		"prank_wrong":
+			text = "Não era trote: %s" % occ.name
+			color = Color("#7a1f1f")
+		"prank_wasted":
+			text = "Era trote! A equipe perdeu tempo."
+			color = Color("#7a3a1a")
+		"promoted":
+			var u := Game.data.unit(ev.code)
+			text = "%s promovido a %s!" % [u.get("name", "Policial"), Station.RANKS[ev.rank]]
+			color = Color("#8a6a00")
+		"auto":
+			text = "Central despachou: %s" % occ.name
+			color = Color("#2f5fb3")
+		"prison":
+			text = "Presídio recebeu %d presos  +%s" % [ev.count, UiKit.money(ev.money)]
+			color = Color("#4a5670")
+		"offline":
+			text = "Enquanto você estava fora: +%s" % UiKit.money(ev.money)
+			color = Color("#1f7a3a")
+		"event":
+			text = "%s em %s! Muitas ocorrências!" % [ev.name, city_name]
+			color = Color("#9b2fd6")
+		"taunt":
+			text = "%s: \"%s\"" % [RivalFaces.chief(ev.rival), RivalFaces.line(ev.rival, true)]
+			color = Color("#5a4a7a")
+		"rival_defeat":
+			text = "Você passou %s! \"%s\"" % [RivalFaces.chief(ev.rival), RivalFaces.line(ev.rival, false)]
+			color = Color("#1f7a3a")
 		"rival_took":
 			text = "%s pegou: %s" % [ev.rival, occ.name]
 			color = Color("#5a4a7a")
@@ -46,7 +78,7 @@ func push_event(ev: Dictionary) -> void:
 			color = Color("#8a6a00")
 		_:
 			return
-	var icons := {"spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation"}
+	var icons := {"prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation"}
 	_queue.append({"ev": ev, "text": text, "color": color, "icon": icons.get(ev.type, "")})
 	if _current.is_empty():
 		_next()
@@ -72,7 +104,7 @@ func _next() -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(self, "modulate:a", 1.0, 0.15)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	var snd := {"spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up"}
+	var snd := {"spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up", "promoted": "level_up", "offline": "coins2", "prison": "door", "event": "unlock", "rival_defeat": "success", "taunt": "error"}
 	if snd.has(_current.ev.type):
 		UiKit.play(snd[_current.ev.type])
 	if _current.ev.type == "spawned" and str(_current.ev.get("occ_id", "")).begins_with("briga"):

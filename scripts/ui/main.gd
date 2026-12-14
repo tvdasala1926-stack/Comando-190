@@ -55,10 +55,24 @@ func _ready() -> void:
 		root.add_child(p)
 		panels[id] = p
 	panels.cities.city_chosen.connect(go_to_city)
+	var mp := MissionsPanel.new()
+	root.add_child(mp)
+	panels["missions"] = mp
 	var sp := SettingsPanel.new()
 	root.add_child(sp)
 	panels["settings"] = sp
 	top_bar.settings_pressed.connect(func(): open_panel("settings"))
+
+	var tut := Tutorial.new()
+	tut.main = self
+	root.add_child(tut)
+	tut.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	tut.anchor_left = 0.0
+	tut.anchor_right = 1.0
+	tut.offset_left = 16
+	tut.offset_right = -16
+	tut.offset_bottom = -150 - safe.bottom
+	tut.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 	top_bar.city_step.connect(_on_city_step)
 	banner.occurrence_tapped.connect(_on_banner)

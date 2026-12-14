@@ -11,6 +11,8 @@ var _rows: VBoxContainer
 var _chance: Label
 var _error: Label
 var _counts := {}   # code -> Label
+var _frees := {}    # code -> Label (livres, atualiza sozinho)
+var _call: Label
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -35,6 +37,24 @@ func _ready() -> void:
 	v.add_child(_place)
 	_time = UiKit.label("", 26)
 	v.add_child(_time)
+	var cp := PanelContainer.new()
+	var cs := UiKit.style(Color(0, 0, 0, 0.28), 20)
+	cs.shadow_size = 0
+	cp.add_theme_stylebox_override("panel", cs)
+	v.add_child(cp)
+	var ch := HBoxContainer.new()
+	cp.add_child(ch)
+	var phone := TextureRect.new()
+	phone.texture = UiKit.icon("information")
+	phone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	phone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	phone.custom_minimum_size = Vector2(34, 34)
+	phone.modulate = UiKit.ACCENT
+	ch.add_child(phone)
+	_call = UiKit.label("", 21, Color(1, 1, 1, 0.9))
+	_call.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_call.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ch.add_child(_call)
 	var head := HBoxContainer.new()
 	for t in [["Unidade", 220], ["Precisa", 90], ["Livres", 90], ["Enviar", 0]]:
 		var l := UiKit.label(t[0], 20, Color(1, 1, 1, 0.6))
@@ -57,6 +77,9 @@ func _ready() -> void:
 	var close_b := UiKit.button("Fechar", UiKit.GREY)
 	close_b.pressed.connect(close)
 	actions.add_child(close_b)
+	var prank_b := UiKit.button("É trote!", Color("#f07b2c"), 24)
+	prank_b.pressed.connect(_prank)
+	actions.add_child(prank_b)
 	var min_b := UiKit.button("Mínimo", UiKit.BLUE)
 	min_b.pressed.connect(press_minimum)
 	actions.add_child(min_b)
@@ -74,6 +97,7 @@ func open(p_uid: int) -> void:
 	_occ = Game.data.occurrence(o.occ_id)
 	_title.text = _occ.name
 	_place.text = "📍 %s" % o.location.name
+	_call.text = "Ligação 190: \"%s\"" % o.get("call", "")
 	_error.text = ""
 	_build_rows()
 	_update()
@@ -110,6 +134,7 @@ func _build_rows() -> void:
 	for c in _rows.get_children():
 		c.queue_free()
 	_counts.clear()
+	_frees.clear()
 	var free := _free()
 	for code in _codes():
 		var r := HBoxContainer.new()
@@ -124,6 +149,7 @@ func _build_rows() -> void:
 		var free_l := UiKit.label(str(have), 26, UiKit.OK if have >= need else UiKit.BAD)
 		free_l.custom_minimum_size.x = 90
 		r.add_child(free_l)
+		_frees[code] = free_l
 		var minus := UiKit.button("−", Color("#4a5670"))
 		minus.pressed.connect(func(): _bump(code, -1))
 		r.add_child(minus)
@@ -146,6 +172,9 @@ func _update() -> void:
 	for code in _counts:
 		_counts[code].text = str(sent.get(code, 0))
 	var ch := DispatchRules.success_chance(_occ.required, sent)
+	var o := Game.state.find_active(uid)
+	if not o.is_empty():
+		ch = minf(1.0, ch + _best_rank_bonus(o))
 	_chance.text = "Chance de sucesso: %d%%" % int(round(ch * 100))
 	var col := UiKit.OK if ch >= 1.0 else (UiKit.ACCENT if ch >= 0.7 else (Color("#f07b2c") if ch > 0.2 else UiKit.BAD))
 	_chance.add_theme_color_override("font_color", col)
@@ -158,6 +187,18 @@ func _process(_d: float) -> void:
 		close()
 		return
 	_time.text = "⏱ %d s para atender" % int(ceil(maxf(0.0, o.expires_at - Game.now())))
+	var free := _free()
+	for code in _frees:
+		var have := int(free.get(code, 0))
+		_frees[code].text = str(have)
+		_frees[code].add_theme_color_override("font_color", UiKit.OK if have >= int(_occ.required.get(code, 0)) else UiKit.BAD)
+
+func _prank() -> void:
+	var ev := Game.state.mark_prank(uid)
+	for e in ev:
+		Game.game_event.emit(e)
+	Game.act("", "coins" if not ev.is_empty() and ev[0].type == "prank_spotted" else "error")
+	close()
 
 func _send() -> void:
 	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()), "siren")
@@ -166,3 +207,18 @@ func _send() -> void:
 	else:
 		UiKit.play("horn")
 		close()
+
+## Estimativa do bônus de patente: os menos cansados vão primeiro.
+func _best_rank_bonus(o: Dictionary) -> float:
+	var st: Station = Game.state.stations[o.city_id]
+	var order := st.units.duplicate()
+	order.sort_custom(func(a, b): return a.fatigue < b.fatigue)
+	var now := int(Game.now())
+	var ids: Array = []
+	for code in sent:
+		var left := int(sent[code])
+		for u in order:
+			if left > 0 and u.code == code and u.busy_until <= now and u.fatigue < Station.EXHAUSTED:
+				ids.append(u.id)
+				left -= 1
+	return st.rank_bonus(ids)
