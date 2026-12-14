@@ -62,29 +62,61 @@ func refresh() -> void:
 func _build() -> void:
 	pass
 
-## Cartão padrão: título, linha de detalhe e um botão à direita.
-func card(title: String, detail: String, btn_text: String, enabled: bool, on_press: Callable) -> Button:
+## Cartão padrão: ilustração, título, detalhe, nível em bolinhas e botão à direita.
+func card(title: String, detail: String, btn_text: String, enabled: bool, on_press: Callable, art: CardArt = null, pips := Vector2i(-1, -1)) -> Button:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiKit.style(UiKit.CARD, 24))
+	var st := UiKit.style(UiKit.CARD, 26)
+	st.border_color = (CardArt.BG.get(art.group, UiKit.CARD) as Color).lightened(0.2) if art != null else UiKit.CARD.lightened(0.1)
+	st.border_width_left = 8
+	st.content_margin_left = 14
+	st.content_margin_right = 14
+	st.content_margin_top = 12
+	st.content_margin_bottom = 12
+	p.add_theme_stylebox_override("panel", st)
 	list.add_child(p)
 	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
 	p.add_child(h)
+	if art != null:
+		art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(art)
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_theme_constant_override("separation", 4)
 	h.add_child(tv)
-	var tl := UiKit.label(title, 28)
+	var tl := UiKit.label(title, 27)
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(tl)
-	var d := UiKit.label(detail, 20, Color(1, 1, 1, 0.7))
+	var d := UiKit.label(detail, 19, Color(1, 1, 1, 0.7))
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(d)
-	var b := UiKit.button(btn_text, UiKit.OK if enabled else UiKit.GREY, 22)
-	b.custom_minimum_size.x = 230
+	if pips.y > 0:
+		tv.add_child(_pips(pips.x, pips.y))
+	var b := UiKit.button(btn_text, UiKit.OK if enabled else UiKit.GREY, 21)
+	b.custom_minimum_size = Vector2(200, 76)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.disabled = not enabled
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(on_press)
 	h.add_child(b)
 	return b
+
+## Bolinhas de nível: cheias até o nível atual.
+func _pips(lvl: int, mx: int) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	for i in mini(mx, 10):
+		var dot := Panel.new()
+		dot.custom_minimum_size = Vector2(16, 16)
+		var ds := StyleBoxFlat.new()
+		ds.set_corner_radius_all(8)
+		ds.bg_color = UiKit.ACCENT if i < lvl else Color(0, 0, 0, 0.3)
+		ds.border_color = Color(1, 1, 1, 0.15)
+		ds.set_border_width_all(1)
+		dot.add_theme_stylebox_override("panel", ds)
+		row.add_child(dot)
+	return row
 
 func station() -> Station:
 	return Game.state.stations.get(Game.current_city)

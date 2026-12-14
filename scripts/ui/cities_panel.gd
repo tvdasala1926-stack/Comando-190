@@ -17,7 +17,7 @@ func _build() -> void:
 		var rivals := "sem concorrência" if c.rivals.is_empty() else "%d delegacia(s) rival(is)" % c.rivals.size()
 		if s.stations.has(id):
 			var rep := int(round(s.reputations[id].player))
-			action_buttons[id] = card(c.name, "Sua delegacia  •  Rep %d  •  %s" % [rep, rivals], "Ir", true, func(): _go(id))
+			action_buttons[id] = card(c.name, "Sua delegacia  •  Rep %d  •  %s" % [rep, rivals], "Ir", true, func(): _go(id), CardArt.new("city%d" % id, "city"))
 		else:
 			var why := ""
 			if s.level < c.unlock_level:
@@ -25,7 +25,7 @@ func _build() -> void:
 			elif s.money < c.unlock_cost:
 				why = "Faltam " + UiKit.money(c.unlock_cost - s.money)
 			var detail := "Abrir: %s  •  nível %d  •  %s" % [UiKit.money(c.unlock_cost), c.unlock_level, rivals]
-			action_buttons[id] = card(c.name, detail, "Abrir delegacia" if why == "" else why, why == "", func(): _open_city(id))
+			action_buttons[id] = card(c.name, detail, "Abrir delegacia" if why == "" else why, why == "", func(): _open_city(id), CardArt.new("city%d" % id, "city"))
 
 func _open_city(id: int) -> void:
 	if Game.act(Game.state.open_station(id), "unlock") == "":

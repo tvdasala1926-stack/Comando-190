@@ -21,7 +21,7 @@ func _build() -> void:
 		var idx := i
 		card(m.text, "Prêmio: %s + %d XP" % [UiKit.money(m.money), m.xp], txt, done and not m.claimed, func():
 			Game.act(Game.state.claim_mission(idx), "coins2")
-			refresh())
+			refresh(), CardArt.new("mission", "mission"), Vector2i(mini(m.progress, m.target), m.target) if m.target <= 10 else Vector2i(-1, -1))
 
 func _operation_card() -> void:
 	var gs: GameState = Game.state
@@ -48,5 +48,10 @@ func _operation_card() -> void:
 		ok = true
 	var b := card("Operação da semana: %s" % op.name(), detail, txt, ok, func():
 		Game.act(Game.state.launch_operation(Game.now()), "siren")
-		refresh())
-	b.get_parent().get_parent().add_theme_stylebox_override("panel", UiKit.style(Color("#5a2a7a"), 24))
+		refresh(), CardArt.new("star", "prison"))
+	var ps := UiKit.style(Color("#5a2a7a"), 26, Color("#ffd447"), 3)
+	ps.content_margin_left = 14
+	ps.content_margin_right = 14
+	ps.content_margin_top = 12
+	ps.content_margin_bottom = 12
+	b.get_parent().get_parent().add_theme_stylebox_override("panel", ps)

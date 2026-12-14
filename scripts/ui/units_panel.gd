@@ -22,11 +22,11 @@ func _build() -> void:
 		if u.kind != kind and not (kind == "police" and u.kind == "k9"):
 			continue
 		var why := st.can_buy(u.code, Game.state.money, Game.state.level, Game.data)
-		var detail := "%s  •  tem %d (livres %d)" % [UiKit.money(u.price), st.count_code(u.code), free.get(u.code, 0)]
+		var detail := "%s  •  tem %d  •  livres %d" % [UiKit.money(u.price), st.count_code(u.code), free.get(u.code, 0)]
 		if u.kind == "vehicle":
-			detail += "  •  velocidade %.1fx" % u.speed
+			detail += "\nVelocidade %.1fx" % u.speed
 		var code: String = u.code
-		buy_buttons[code] = card(u.name, detail, "Comprar" if why == "" else why, why == "", func(): _buy(code))
+		buy_buttons[code] = card(u.name, detail, "Comprar" if why == "" else why, why == "", func(): _buy(code), CardArt.new(code, u.kind))
 
 func _buy(code: String) -> void:
 	Game.act(Game.state.buy_unit(Game.current_city, code), "coins")

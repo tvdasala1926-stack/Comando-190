@@ -15,16 +15,16 @@ func _build() -> void:
 	for g in Game.data.upgrades:
 		var lvl := int(st.upgrades.get(g.id, 0))
 		var cost := st.upgrade_cost(g.id, Game.data)
-		var detail := "%s  •  nível %d / %d" % [g.desc, lvl, g.max_level]
+		var detail: String = g.desc
 		var txt := "Máximo"
 		var ok := false
 		if cost >= 0:
 			ok = Game.state.money >= cost
-			txt = ("Melhorar " if lvl > 0 else "Construir ") + UiKit.money(cost) if ok else "Faltam " + UiKit.money(cost - Game.state.money)
+			txt = ("Melhorar\n" if lvl > 0 else "Construir\n") + UiKit.money(cost) if ok else "Faltam\n" + UiKit.money(cost - Game.state.money)
 		var id: String = g.id
 		card(g.name, detail, txt, ok, func():
 			Game.act(Game.state.buy_upgrade(Game.current_city, id), "coins2")
-			refresh())
+			refresh(), CardArt.new(id, "upgrade"), Vector2i(lvl, g.max_level))
 
 func _prison_card() -> void:
 	var pr: Prison = Game.state.prison
@@ -43,7 +43,7 @@ func _prison_card() -> void:
 			txt = "Nível %d" % Prison.UNLOCK_LEVEL
 		else:
 			ok = Game.state.money >= cost
-			txt = ("Melhorar " if pr.level > 0 else "Abrir ") + UiKit.money(cost) if ok else "Faltam " + UiKit.money(cost - Game.state.money)
+			txt = ("Melhorar " if pr.level > 0 else "Abrir\n") + UiKit.money(cost) if ok else "Faltam\n" + UiKit.money(cost - Game.state.money)
 	card("Presídio", detail, txt, ok, func():
 		Game.act(Game.state.buy_prison(), "unlock")
-		refresh())
+		refresh(), CardArt.new("presidio", "prison"), Vector2i(pr.level, Prison.COSTS.size()))
