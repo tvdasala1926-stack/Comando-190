@@ -27,6 +27,7 @@ var event_timer := 0.0
 var tutorial_step := 0
 var positions := {}            # city_id -> posição no ranking (1 = primeiro)
 var cosmetics := Cosmetics.new()
+var operation := Operation.new()
 var rain_until := 0.0
 var weather_timer := 0.0
 
@@ -256,6 +257,74 @@ func claim_mission(i: int) -> String:
 	gain_xp(int(r.xp))
 	return ""
 
+## Quantas unidades livres de cada tipo existem somando todas as cidades.
+func free_everywhere(now: float) -> Dictionary:
+	var out := {}
+	for cid in stations:
+		var f: Dictionary = stations[cid].free_counts(int(now))
+		for c in f:
+			out[c] = out.get(c, 0) + f[c]
+	return out
+
+## O que seria enviado na operação: o necessário (até o que estiver livre) +1 de folga se tiver.
+func operation_plan(now: float) -> Dictionary:
+	var req := Operation.required(level)
+	var free := free_everywhere(now)
+	var plan := {}
+	for c in req:
+		plan[c] = mini(int(free.get(c, 0)), int(req[c]))
+	return plan
+
+func launch_operation(now: float) -> String:
+	operation.ensure(now)
+	if level < Operation.UNLOCK_LEVEL:
+		return "Precisa do nível %d" % Operation.UNLOCK_LEVEL
+	if operation.status != "ready":
+		return "Já feita esta semana" if operation.status == "done" else "Operação em andamento"
+	var plan := operation_plan(now)
+	var total := 0
+	for c in plan:
+		total += plan[c]
+	if total == 0:
+		return "Sem equipe livre"
+	var ends := now + Operation.DURATION
+	operation.units.clear()
+	var left := plan.duplicate()
+	for cid in stations:
+		var st: Station = stations[cid]
+		var free: Dictionary = st.free_counts(int(now))
+		var take := {}
+		for c in left:
+			var n := mini(int(left[c]), int(free.get(c, 0)))
+			if n > 0:
+				take[c] = n
+				left[c] -= n
+		if take.is_empty():
+			continue
+		operation.units[cid] = st.reserve(take, int(ceil(ends)), int(now), "Gig")
+	operation.status = "running"
+	operation.ends_at = ends
+	operation.chance = DispatchRules.success_chance(Operation.required(level), plan)
+	_log("%s começou!" % operation.name())
+	return ""
+
+func _operation_tick(now: float) -> Array:
+	operation.ensure(now)
+	if operation.status != "running" or now < operation.ends_at:
+		return []
+	operation.status = "done"
+	var rw := Operation.reward(level)
+	var ok := rng.randf() < operation.chance
+	var m: int = rw.money if ok else int(rw.money * 0.2)
+	money += m
+	var ev: Array = [{"type": "operation", "success": ok, "money": m, "name": operation.name()}]
+	ev.append_array(gain_xp(rw.xp if ok else rw.xp / 5))
+	for cid in operation.units:
+		if stations.has(cid):
+			ev.append_array(stations[cid].complete_mission(operation.units[cid], data))
+	_log("%s: %s" % [operation.name(), "sucesso!" if ok else "falhou"])
+	return ev
+
 func is_raining(now: float) -> bool:
 	return now < rain_until
 
@@ -351,6 +420,9 @@ func tick(now: float) -> Array:
 					events[cid] = {"id": e.id, "until": now + CityEvents.DURATION}
 					ev.append({"type": "event", "city_id": cid, "name": e.name})
 					_log("%s em %s!" % [e.name, data.city(cid).name])
+
+	# 4a. Operação da semana.
+	ev.append_array(_operation_tick(now))
 
 	# 4b. Chuva.
 	if not was_closed:

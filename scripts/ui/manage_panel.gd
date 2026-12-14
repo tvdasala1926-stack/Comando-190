@@ -72,7 +72,9 @@ func card(title: String, detail: String, btn_text: String, enabled: bool, on_pre
 	var tv := VBoxContainer.new()
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(tv)
-	tv.add_child(UiKit.label(title, 28))
+	var tl := UiKit.label(title, 28)
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tv.add_child(tl)
 	var d := UiKit.label(detail, 20, Color(1, 1, 1, 0.7))
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(d)
