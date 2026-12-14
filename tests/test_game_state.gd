@@ -76,7 +76,7 @@ func test_enviar_menos_que_minimo_permitido() -> void:
 	_vila_com_equipe()
 	var a := gs.spawn_now(1, "briga_bar", T0)
 	assert_eq(gs.dispatch(a, {"P": 1, "V": 1}, T0), "")
-	assert_almost(gs.find_active(a).chance, 0.5)
+	assert_almost(gs.find_active(a).chance, 0.75)
 
 func test_nao_envia_vazio() -> void:
 	_vila_com_equipe()

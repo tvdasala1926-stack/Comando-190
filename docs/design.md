@@ -126,9 +126,9 @@ Algumas, ao terminar, abrem outra ligada: perseguição → acidente; roubo a ba
 5. Jogador escolhe quem e o que mandar (atalho "mandar mínimo").
 6. Chance de sucesso mostrada antes de enviar:
    - acima do mínimo: 100%
-   - exatamente o mínimo: 70%
-   - um pouco abaixo (até 1 unidade faltando por tipo): 50%
-   - cada unidade a mais faltando: −15%, mínimo 5%
+   - exatamente o mínimo: 90%
+   - um pouco abaixo (até 1 unidade faltando por tipo): 75%
+   - cada unidade a mais faltando: −15%, mínimo 10%
 7. Equipe vai até o local (tempo depende do veículo mais lento), resolve e volta.
 8. Sucesso: dinheiro, experiência, reputação, presos. Falha: sem recompensa, −metade da perda de reputação.
 9. Tempo acabou sem envio: conta como ignorada.

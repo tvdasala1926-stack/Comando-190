@@ -26,14 +26,14 @@ func _game_with_units() -> Node:
 	game.state = gs
 	return game
 
-func test_ficha_minimo_70() -> void:
+func test_ficha_minimo_90() -> void:
 	var game = _game_with_units()
 	var uid: int = game.state.spawn_now(1, "briga_bar", Time.get_unix_time_from_system())
 	var panel = _load("res://scenes/panels/occurrence_panel.tscn")
 	Engine.get_main_loop().root.add_child(panel)
 	panel.open(uid)
 	panel.press_minimum()
-	assert_eq(panel.chance_text(), "Chance de sucesso: 70%")
+	assert_eq(panel.chance_text(), "Chance de sucesso: 90%")
 	panel.queue_free()
 
 func test_ficha_sem_equipe_mostra_chance_baixa() -> void:
@@ -42,7 +42,7 @@ func test_ficha_sem_equipe_mostra_chance_baixa() -> void:
 	var panel = _load("res://scenes/panels/occurrence_panel.tscn")
 	Engine.get_main_loop().root.add_child(panel)
 	panel.open(uid)
-	assert_eq(panel.chance_text(), "Chance de sucesso: 20%")
+	assert_eq(panel.chance_text(), "Chance de sucesso: 45%")
 	panel.queue_free()
 
 func test_hud_carrega() -> void:
