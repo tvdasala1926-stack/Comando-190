@@ -20,5 +20,5 @@ func _build() -> void:
 			txt = ("Melhorar " if lvl > 0 else "Construir ") + UiKit.money(cost) if ok else "Faltam " + UiKit.money(cost - Game.state.money)
 		var id: String = g.id
 		card(g.name, detail, txt, ok, func():
-			Game.act(Game.state.buy_upgrade(Game.current_city, id))
+			Game.act(Game.state.buy_upgrade(Game.current_city, id), "coins2")
 			refresh())

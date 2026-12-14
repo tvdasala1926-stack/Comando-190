@@ -75,6 +75,9 @@ func _next() -> void:
 	var snd := {"spawned": "radio", "success": "success", "failure": "failure", "level_up": "level_up"}
 	if snd.has(_current.ev.type):
 		UiKit.play(snd[_current.ev.type])
+	if _current.ev.type == "spawned" and str(_current.ev.get("occ_id", "")).begins_with("briga"):
+		UiKit.play("crowd")
+		UiKit.play("punch%d" % (randi() % 3 + 1))
 
 func _process(delta: float) -> void:
 	if _current.is_empty():

@@ -28,7 +28,7 @@ func _build() -> void:
 			action_buttons[id] = card(c.name, detail, "Abrir delegacia" if why == "" else why, why == "", func(): _open_city(id))
 
 func _open_city(id: int) -> void:
-	if Game.act(Game.state.open_station(id)) == "":
+	if Game.act(Game.state.open_station(id), "unlock") == "":
 		_go(id)
 
 func _go(id: int) -> void:

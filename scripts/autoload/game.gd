@@ -42,10 +42,14 @@ func save() -> void:
 	SaveSystem.save(state)
 
 ## Executa uma ação do jogador; se deu certo, avisa a interface e salva.
-func act(result: String) -> String:
+func act(result: String, ok_sound := "") -> String:
 	if result == "":
 		state_changed.emit()
 		save()
+		if ok_sound != "":
+			UiKit.play(ok_sound)
+	else:
+		UiKit.play("error")
 	return result
 
 func _notification(what: int) -> void:

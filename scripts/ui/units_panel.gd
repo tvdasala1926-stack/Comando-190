@@ -27,5 +27,5 @@ func _build() -> void:
 		buy_buttons[code] = card(u.name, detail, "Comprar" if why == "" else why, why == "", func(): _buy(code))
 
 func _buy(code: String) -> void:
-	Game.act(Game.state.buy_unit(Game.current_city, code))
+	Game.act(Game.state.buy_unit(Game.current_city, code), "coins")
 	refresh()

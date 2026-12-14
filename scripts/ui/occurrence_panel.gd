@@ -160,8 +160,9 @@ func _process(_d: float) -> void:
 	_time.text = "⏱ %d s para atender" % int(ceil(maxf(0.0, o.expires_at - Game.now())))
 
 func _send() -> void:
-	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()))
+	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()), "siren")
 	if why != "":
 		_error.text = why
 	else:
+		UiKit.play("horn")
 		close()
