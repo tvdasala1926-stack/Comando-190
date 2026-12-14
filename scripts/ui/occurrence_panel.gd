@@ -1,0 +1,167 @@
+extends Control
+## Ficha da ocorrência: o que precisa, quem está livre, quem enviar e a chance.
+
+var uid := 0
+var sent := {}
+var _occ: Dictionary = {}
+var _title: Label
+var _place: Label
+var _time: Label
+var _rows: VBoxContainer
+var _chance: Label
+var _error: Label
+var _counts := {}   # code -> Label
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	visible = false
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.gui_input.connect(func(e): if e is InputEventScreenTouch and e.pressed: close())
+	add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var sheet := PanelContainer.new()
+	sheet.add_theme_stylebox_override("panel", UiKit.style(UiKit.PANEL, 28, UiKit.ACCENT, 3))
+	add_child(sheet)
+	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sheet.anchor_top = 0.3
+	sheet.offset_top = 0
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	sheet.add_child(v)
+	_title = UiKit.label("", 34, UiKit.ACCENT)
+	v.add_child(_title)
+	_place = UiKit.label("", 24)
+	v.add_child(_place)
+	_time = UiKit.label("", 26)
+	v.add_child(_time)
+	var head := HBoxContainer.new()
+	for t in [["Unidade", 220], ["Precisa", 90], ["Livres", 90], ["Enviar", 0]]:
+		var l := UiKit.label(t[0], 20, Color(1, 1, 1, 0.6))
+		l.custom_minimum_size.x = t[1]
+		head.add_child(l)
+	v.add_child(head)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	_rows = VBoxContainer.new()
+	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_rows)
+	_chance = UiKit.label("", 30)
+	v.add_child(_chance)
+	_error = UiKit.label("", 24, UiKit.BAD)
+	v.add_child(_error)
+	var actions := HBoxContainer.new()
+	v.add_child(actions)
+	var close_b := UiKit.button("Fechar", Color("#4a5670"))
+	close_b.pressed.connect(close)
+	actions.add_child(close_b)
+	var min_b := UiKit.button("Mínimo", Color("#3f6fbf"))
+	min_b.pressed.connect(press_minimum)
+	actions.add_child(min_b)
+	var send_b := UiKit.button("ENVIAR", UiKit.OK)
+	send_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	send_b.pressed.connect(_send)
+	actions.add_child(send_b)
+
+func open(p_uid: int) -> void:
+	var o := Game.state.find_active(p_uid)
+	if o.is_empty() or o.dispatched:
+		return
+	uid = p_uid
+	sent = {}
+	_occ = Game.data.occurrence(o.occ_id)
+	_title.text = _occ.name
+	_place.text = "📍 %s" % o.location.name
+	_error.text = ""
+	_build_rows()
+	_update()
+	visible = true
+
+func close() -> void:
+	visible = false
+	uid = 0
+
+func press_minimum() -> void:
+	var free := _free()
+	sent = {}
+	for code in _occ.required:
+		sent[code] = mini(int(_occ.required[code]), int(free.get(code, 0)))
+	_update()
+
+func chance_text() -> String:
+	return _chance.text
+
+func _free() -> Dictionary:
+	var o := Game.state.find_active(uid)
+	if o.is_empty():
+		return {}
+	return Game.state.stations[o.city_id].free_counts(int(Game.now()))
+
+func _codes() -> Array:
+	var codes: Array = []
+	for u in Game.data.units:
+		if _occ.required.has(u.code) or _free().get(u.code, 0) > 0:
+			codes.append(u.code)
+	return codes
+
+func _build_rows() -> void:
+	for c in _rows.get_children():
+		c.queue_free()
+	_counts.clear()
+	var free := _free()
+	for code in _codes():
+		var r := HBoxContainer.new()
+		var name_l := UiKit.label(Game.data.unit(code).name, 24)
+		name_l.custom_minimum_size.x = 220
+		r.add_child(name_l)
+		var need := int(_occ.required.get(code, 0))
+		var need_l := UiKit.label(str(need) if need > 0 else "—", 26)
+		need_l.custom_minimum_size.x = 90
+		r.add_child(need_l)
+		var have := int(free.get(code, 0))
+		var free_l := UiKit.label(str(have), 26, UiKit.OK if have >= need else UiKit.BAD)
+		free_l.custom_minimum_size.x = 90
+		r.add_child(free_l)
+		var minus := UiKit.button("−", Color("#4a5670"))
+		minus.pressed.connect(func(): _bump(code, -1))
+		r.add_child(minus)
+		var cnt := UiKit.label("0", 28)
+		cnt.custom_minimum_size.x = 50
+		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		r.add_child(cnt)
+		_counts[code] = cnt
+		var plus := UiKit.button("+", Color("#4a5670"))
+		plus.pressed.connect(func(): _bump(code, 1))
+		r.add_child(plus)
+		_rows.add_child(r)
+
+func _bump(code: String, d: int) -> void:
+	var have := int(_free().get(code, 0))
+	sent[code] = clampi(int(sent.get(code, 0)) + d, 0, have)
+	_update()
+
+func _update() -> void:
+	for code in _counts:
+		_counts[code].text = str(sent.get(code, 0))
+	var ch := DispatchRules.success_chance(_occ.required, sent)
+	_chance.text = "Chance de sucesso: %d%%" % int(round(ch * 100))
+	var col := UiKit.OK if ch >= 1.0 else (UiKit.ACCENT if ch >= 0.7 else (Color("#f07b2c") if ch > 0.2 else UiKit.BAD))
+	_chance.add_theme_color_override("font_color", col)
+
+func _process(_d: float) -> void:
+	if not visible:
+		return
+	var o := Game.state.find_active(uid)
+	if o.is_empty() or o.dispatched:
+		close()
+		return
+	_time.text = "⏱ %d s para atender" % int(ceil(maxf(0.0, o.expires_at - Game.now())))
+
+func _send() -> void:
+	var why: String = Game.act(Game.state.dispatch(uid, sent, Game.now()))
+	if why != "":
+		_error.text = why
+	else:
+		close()

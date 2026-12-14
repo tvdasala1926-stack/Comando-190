@@ -2,6 +2,8 @@ extends SceneTree
 ## Executor de testes: godot --headless --path . --script res://tests/run_tests.gd [-- filtro]
 
 func _initialize() -> void:
+	# Espera um quadro para os autoloads ficarem prontos.
+	await process_frame
 	var filter := ""
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:

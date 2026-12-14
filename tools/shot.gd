@@ -24,9 +24,12 @@ func _initialize() -> void:
 	root.add_child(main)
 	for i in 30:
 		await process_frame
-	if a.size() > 4 and a[4] != "":
-		main.call(a[4])
-		for i in 10:
-			await process_frame
+	if a.size() > 4 and a[4] == "occ":
+		main.occ_panel.open(gs.active[1].uid)
+		main.occ_panel.press_minimum()
+	elif a.size() > 4 and a[4] != "":
+		main.open_panel(a[4])
+	for i in 10:
+		await process_frame
 	root.get_texture().get_image().save_png(out)
 	quit()

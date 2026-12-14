@@ -1,8 +1,94 @@
 extends Node
-## Tela principal: mapa + interface.
+## Tela principal: mapa + interface. Liga sinais entre mapa, HUD e painéis.
+
+const TopBar := preload("res://scenes/hud/top_bar.tscn")
+const Banner := preload("res://scenes/hud/banner.tscn")
+const BottomNav := preload("res://scenes/hud/bottom_nav.tscn")
+const OccPanel := preload("res://scenes/panels/occurrence_panel.tscn")
 
 @onready var map: CityMap = $CityMap
+@onready var ui: CanvasLayer = $UI
+
+var top_bar
+var banner
+var bottom_nav
+var occ_panel
+var panels := {}       # id -> painel de gestão (Task 11)
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#2b3a2e"))
+	var root := Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var safe := UiKit.safe_margins(get_viewport())
+
+	var top := VBoxContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(top)
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	var pad := ColorRect.new()
+	pad.color = UiKit.BG
+	pad.custom_minimum_size.y = safe.top
+	top.add_child(pad)
+	top_bar = TopBar.instantiate()
+	top.add_child(top_bar)
+	banner = Banner.instantiate()
+	top.add_child(banner)
+
+	var bottom := VBoxContainer.new()
+	root.add_child(bottom)
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom_nav = BottomNav.instantiate()
+	bottom.add_child(bottom_nav)
+	var pad2 := ColorRect.new()
+	pad2.color = UiKit.BG
+	pad2.custom_minimum_size.y = safe.bottom
+	bottom.add_child(pad2)
+
+	occ_panel = OccPanel.instantiate()
+	root.add_child(occ_panel)
+
+	top_bar.city_step.connect(_on_city_step)
+	banner.occurrence_tapped.connect(_on_banner)
+	bottom_nav.nav.connect(open_panel)
+	map.balloon_tapped.connect(func(uid): occ_panel.open(uid))
+	Game.state_changed.connect(_refresh)
+	Game.game_event.connect(banner.push_event)
+
 	map.show_city(Game.current_city)
+	_refresh()
+	for ev in Game.pending_events:
+		banner.push_event(ev)
+	Game.pending_events.clear()
+
+func _refresh() -> void:
+	top_bar.refresh()
+	for p in panels.values():
+		if p.visible and p.has_method("refresh"):
+			p.refresh()
+
+func go_to_city(city_id: int) -> void:
+	Game.current_city = city_id
+	map.show_city(city_id)
+	_refresh()
+
+func _on_city_step(dir: int) -> void:
+	var ids: Array = Game.state.stations.keys()
+	if ids.is_empty():
+		return
+	ids.sort()
+	var i := ids.find(Game.current_city)
+	go_to_city(ids[(i + dir + ids.size()) % ids.size()] if i >= 0 else ids[0])
+
+func _on_banner(ev: Dictionary) -> void:
+	if ev.city_id != Game.current_city:
+		go_to_city(ev.city_id)
+	map.focus_occurrence(ev.uid)
+
+func open_panel(id: String) -> void:
+	for p in panels.values():
+		p.visible = false
+	if panels.has(id):
+		panels[id].open()
