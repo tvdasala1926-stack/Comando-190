@@ -62,6 +62,8 @@ func push_event(ev: Dictionary) -> void:
 			text = "Você passou %s! \"%s\"" % [RivalFaces.chief(ev.rival), RivalFaces.line(ev.rival, false)]
 			color = Color("#1f7a3a")
 		"rival_took":
+			if occ.get("size", "P") == "P":
+				return  # ocorrências pequenas dos rivais não viram aviso (evita excesso)
 			text = "%s pegou: %s" % [ev.rival, occ.name]
 			color = Color("#5a4a7a")
 		"expired":
