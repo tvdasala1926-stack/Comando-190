@@ -59,6 +59,17 @@ jobs:
             sed -i 's/^ *//' "$HOME/.config/godot/$f"
           done
 
+      - name: Preparar build Gradle (modelo Android + NDK para enxugar o APK)
+        run: |
+          rm -rf android && mkdir -p android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/android_source.zip" -d android/build
+          echo "${GODOT_VERSION}.stable" > android/.build_version
+          touch android/.gdignore android/build/.gdignore
+          NDK=$(grep -rhoE 'ndkVersion[^0-9]*[0-9][0-9.]+' android/build --include=*.gradle | grep -oE '[0-9][0-9.]+$' | head -1)
+          echo "NDK pedido: ${NDK:-nenhum}"
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          if [ -n "$NDK" ]; then yes | "$SDKM" "ndk;$NDK" > /dev/null || true; fi
+          ls "$ANDROID_HOME/ndk" || true
       - name: Exportar APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/debug.keystore
@@ -67,9 +78,10 @@ jobs:
         run: |
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/debug.keystore"
           mkdir -p build
-          godot --headless --path . --install-android-build-template --export-debug "Android" build/comando-190.apk
+          godot --headless --path . --export-debug "Android" build/comando-190.apk
           ls -la build
           test -s build/comando-190.apk
+          unzip -l build/comando-190.apk | grep -E "ic_default_notification|\.so$" || true
 
       - uses: actions/upload-artifact@v4
         with:
