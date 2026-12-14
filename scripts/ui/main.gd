@@ -18,6 +18,7 @@ var panels := {}       # id -> painel de gestão (Task 11)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#2b3a2e"))
 	var root := Control.new()
+	root.theme = UiKit.theme()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

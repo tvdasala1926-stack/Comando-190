@@ -37,30 +37,45 @@ func _process(_d: float) -> void:
 
 func _draw() -> void:
 	var now := Game.now()
-	var font := ThemeDB.fallback_font
+	var font: Font = UiKit.FONT
 	var col: Color = SIZE_COLORS.get(size_code, Color.ORANGE)
 	var left := expires_at - now
 	var bg := Color(0.1, 0.1, 0.14, 0.92)
 	if not dispatched and left < 10.0 and int(now * 3) % 2 == 0:
 		bg = Color(0.6, 0.08, 0.08, 0.95)
 	var r := Rect2(-W / 2, -H - 26, W, H)
-	draw_rect(r, bg)
-	draw_rect(r, col, false, 4)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(20)
+	sb.border_color = col
+	sb.set_border_width_all(4)
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 6
+	sb.shadow_offset = Vector2(0, 4)
+	draw_style_box(sb, r)
 	draw_colored_polygon(PackedVector2Array([Vector2(-14, -26), Vector2(14, -26), Vector2(0, -4)]), col)
 	draw_circle(Vector2(-W / 2 + 26, -H / 2 - 26), 17, col)
-	draw_string(font, Vector2(-W / 2 + 19, -H / 2 - 17), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+	draw_string(font, Vector2(-W / 2 + 21, -H / 2 - 16), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 	draw_string(font, Vector2(-W / 2 + 50, -H - 26 + 26), title, HORIZONTAL_ALIGNMENT_LEFT, W - 58, 17, Color.WHITE)
 	var bar := Rect2(-W / 2 + 50, -H - 26 + 40, W - 62, 12)
-	draw_rect(bar, Color(1, 1, 1, 0.2))
+	_pill(bar, Color(1, 1, 1, 0.2))
 	var frac := 0.0
 	var txt := ""
 	if dispatched:
 		var total := maxf(0.1, ends_at - started_at)
 		frac = clampf((now - started_at) / total, 0.0, 1.0)
 		txt = "Em andamento"
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color("#3fbf5f"))
+		_pill(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color("#3fbf5f"))
 	else:
 		frac = clampf(left / limit, 0.0, 1.0)
 		txt = "%ds" % int(ceil(maxf(0.0, left)))
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
+		_pill(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
 	draw_string(font, bar.position + Vector2(0, 30), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
+
+func _pill(r: Rect2, c: Color) -> void:
+	if r.size.x < 1.0:
+		return
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = c
+	sb.set_corner_radius_all(int(r.size.y / 2))
+	draw_style_box(sb, r)

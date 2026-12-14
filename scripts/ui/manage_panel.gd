@@ -3,6 +3,7 @@ extends Control
 ## Base dos painéis de gestão: fundo escuro, folha com título, lista rolável e Fechar.
 
 var title_l: Label
+var _sheet: PanelContainer
 var info_l: Label
 var list: VBoxContainer
 
@@ -14,8 +15,9 @@ func _ready() -> void:
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var sheet := PanelContainer.new()
-	sheet.add_theme_stylebox_override("panel", UiKit.style(UiKit.PANEL, 28, UiKit.ACCENT, 3))
+	sheet.add_theme_stylebox_override("panel", UiKit.sheet_style())
 	add_child(sheet)
+	_sheet = sheet
 	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sheet.anchor_top = 0.12
 	sheet.offset_top = 0
@@ -27,8 +29,8 @@ func _ready() -> void:
 	title_l = UiKit.label(_title(), 36, UiKit.ACCENT)
 	title_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title_l)
-	var close_b := UiKit.button("Fechar", Color("#4a5670"))
-	close_b.pressed.connect(func(): visible = false)
+	var close_b := UiKit.button("", UiKit.BAD, 26, "cross")
+	close_b.pressed.connect(func(): visible = false; UiKit.play("close"))
 	head.add_child(close_b)
 	info_l = UiKit.label("", 24, Color(1, 1, 1, 0.8))
 	info_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -47,7 +49,9 @@ func _title() -> String:
 
 func open() -> void:
 	visible = true
+	UiKit.play("open")
 	refresh()
+	UiKit.slide_in(_sheet)
 
 func refresh() -> void:
 	for c in list.get_children():
@@ -61,7 +65,7 @@ func _build() -> void:
 ## Cartão padrão: título, linha de detalhe e um botão à direita.
 func card(title: String, detail: String, btn_text: String, enabled: bool, on_press: Callable) -> Button:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", UiKit.style(UiKit.BG, 18))
+	p.add_theme_stylebox_override("panel", UiKit.style(UiKit.CARD, 24))
 	list.add_child(p)
 	var h := HBoxContainer.new()
 	p.add_child(h)
@@ -72,7 +76,7 @@ func card(title: String, detail: String, btn_text: String, enabled: bool, on_pre
 	var d := UiKit.label(detail, 20, Color(1, 1, 1, 0.7))
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tv.add_child(d)
-	var b := UiKit.button(btn_text, UiKit.OK if enabled else UiKit.PANEL, 22)
+	var b := UiKit.button(btn_text, UiKit.OK if enabled else UiKit.GREY, 22)
 	b.custom_minimum_size.x = 230
 	b.disabled = not enabled
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
