@@ -1,0 +1,51 @@
+{
+ "_doc": "Textos da ligação 190. Tier 1 = pista óbvia (Vila), 3 = sutil (Metrópole).",
+ "openings": [
+  "Alô, 190? ",
+  "Polícia? Por favor, ",
+  "Socorro, ",
+  "Boa noite, ",
+  "Oi, ",
+  "Atenção, "
+ ],
+ "real_details": [
+  "O vizinho viu tudo e está esperando na esquina.",
+  "A pessoa deu o nome completo e o telefone.",
+  "Tem testemunhas no local.",
+  "O comerciante passou o endereço certinho, com número.",
+  "Dá pra ouvir a confusão ao fundo da ligação.",
+  "A vítima descreveu as roupas do suspeito.",
+  "Câmeras da rua estão gravando."
+ ],
+ "real_odd": [
+  "A pessoa estava nervosa e repetiu o endereço duas vezes.",
+  "A ligação caiu no final, mas o endereço foi passado.",
+  "Quem ligou não quis dar o nome por medo."
+ ],
+ "prank_clues": {
+  "1": [
+   "Dá pra ouvir risadas ao fundo.",
+   "Disse que o ladrão era um dinossauro.",
+   "Ligou de novo só pra dar risada.",
+   "Falou que era o presidente da república."
+  ],
+  "2": [
+   "O endereço informado não existe na cidade.",
+   "Desligou quando perguntaram o nome.",
+   "Contou a história de um jeito diferente na segunda vez.",
+   "Pediu pizza no final da ligação."
+  ],
+  "3": [
+   "O número da ligação já passou trote antes.",
+   "Disse que estava no local, mas o barulho de fundo é de TV.",
+   "Os detalhes não batem: falou em dia e era noite.",
+   "Não sabia dizer o nome da rua onde estava."
+  ]
+ },
+ "tutorial_tips": [
+  "Risadas ao fundo ou história absurda: trote!",
+  "Endereço que não existe ou desligou ao perguntar o nome: desconfie.",
+  "Detalhes que não batem (dia/noite, barulho de TV) são pistas mais difíceis.",
+  "Ligação real costuma ter testemunha, nome e endereço certinho."
+ ]
+}

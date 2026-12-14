@@ -54,7 +54,13 @@
    "5": "comum"
   },
   "reward_money": 70,
-  "reward_xp": 8
+  "reward_xp": 8,
+  "chain": [
+   {
+    "to": "briga_rua",
+    "chance": 0.15
+   }
+  ]
  },
  {
   "id": "briga_rua",
@@ -165,7 +171,13 @@
    "5": "comum"
   },
   "reward_money": 200,
-  "reward_xp": 20
+  "reward_xp": 20,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.2
+   }
+  ]
  },
  {
   "id": "roubo_supermercado",
@@ -183,7 +195,13 @@
    "5": "incomum"
   },
   "reward_money": 350,
-  "reward_xp": 30
+  "reward_xp": 30,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.3
+   }
+  ]
  },
  {
   "id": "roubo_farmacia",
@@ -201,7 +219,13 @@
    "5": "incomum"
   },
   "reward_money": 320,
-  "reward_xp": 28
+  "reward_xp": 28,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.25
+   }
+  ]
  },
  {
   "id": "assalto_posto",
@@ -218,7 +242,13 @@
    "5": "comum"
   },
   "reward_money": 600,
-  "reward_xp": 45
+  "reward_xp": 45,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.3
+   }
+  ]
  },
  {
   "id": "perseguicao",
@@ -235,7 +265,13 @@
    "5": "incomum"
   },
   "reward_money": 700,
-  "reward_xp": 50
+  "reward_xp": 50,
+  "chain": [
+   {
+    "to": "acidente_transito",
+    "chance": 0.25
+   }
+  ]
  },
  {
   "id": "briga_torcida",
@@ -269,7 +305,13 @@
    "5": "incomum"
   },
   "reward_money": 650,
-  "reward_xp": 48
+  "reward_xp": 48,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.25
+   }
+  ]
  },
  {
   "id": "roubo_banco_pequeno",
@@ -287,7 +329,13 @@
    "5": "incomum"
   },
   "reward_money": 4000,
-  "reward_xp": 200
+  "reward_xp": 200,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.4
+   }
+  ]
  },
  {
   "id": "assalto_joalheria",
@@ -304,7 +352,13 @@
    "5": "comum"
   },
   "reward_money": 5000,
-  "reward_xp": 240
+  "reward_xp": 240,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.35
+   }
+  ]
  },
  {
   "id": "roubo_carro_forte",
@@ -322,7 +376,13 @@
    "5": "incomum"
   },
   "reward_money": 9000,
-  "reward_xp": 380
+  "reward_xp": 380,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.4
+   }
+  ]
  },
  {
   "id": "desmanche",
@@ -339,7 +399,13 @@
    "5": "incomum"
   },
   "reward_money": 8000,
-  "reward_xp": 350
+  "reward_xp": 350,
+  "chain": [
+   {
+    "to": "furto_carro",
+    "chance": 0.2
+   }
+  ]
  },
  {
   "id": "sequestro",
@@ -375,7 +441,13 @@
    "5": "incomum"
   },
   "reward_money": 30000,
-  "reward_xp": 1000
+  "reward_xp": 1000,
+  "chain": [
+   {
+    "to": "perseguicao",
+    "chance": 0.3
+   }
+  ]
  },
  {
   "id": "rebeliao_presidio",
@@ -409,7 +481,17 @@
    "5": "muito_rara"
   },
   "reward_money": 200000,
-  "reward_xp": 5000
+  "reward_xp": 5000,
+  "chain": [
+   {
+    "to": "fuga_aviao",
+    "chance": 0.3
+   },
+   {
+    "to": "perseguicao",
+    "chance": 0.4
+   }
+  ]
  },
  {
   "id": "fuga_aviao",

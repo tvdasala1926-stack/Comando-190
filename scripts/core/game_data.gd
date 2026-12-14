@@ -6,6 +6,8 @@ var cities: Array = []
 var occurrences: Array = []
 var units: Array = []
 var upgrades: Array = []
+var calls: Dictionary = {}
+var rivals_info: Dictionary = {}
 
 var _occ_by_id := {}
 var _unit_by_code := {}
@@ -20,6 +22,8 @@ static func load_default() -> GameData:
 		_default.occurrences = _read("res://data/occurrences.json")
 		_default.units = _read("res://data/units.json")
 		_default.upgrades = _read("res://data/upgrades.json")
+		_default.calls = _read_dict("res://data/calls.json")
+		_default.rivals_info = _read_dict("res://data/rivals.json")
 		_default._index()
 	return _default
 
@@ -30,6 +34,13 @@ static func _read(path: String) -> Array:
 		return []
 	var parsed = JSON.parse_string(f.get_as_text())
 	return parsed if parsed is Array else []
+
+static func _read_dict(path: String) -> Dictionary:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed if parsed is Dictionary else {}
 
 func _index() -> void:
 	for o in occurrences:

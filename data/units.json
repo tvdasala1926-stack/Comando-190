@@ -14,7 +14,7 @@
   "kind": "police",
   "price": 2500,
   "speed": 0,
-  "requires_upgrade": "",
+  "requires_upgrade": "academia",
   "requires_level": 10
  },
  {

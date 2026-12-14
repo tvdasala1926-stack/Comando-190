@@ -1,0 +1,85 @@
+{
+ "chiefs": {
+  "Delegacia do Delegado Ramos": {
+   "chief": "Delegado Ramos",
+   "female": false,
+   "style": "bravo"
+  },
+  "Delegacia da Dra. Helena": {
+   "chief": "Dra. Helena",
+   "female": true,
+   "style": "fina"
+  },
+  "Delegacia da Dra. Lúcia": {
+   "chief": "Dra. Lúcia",
+   "female": true,
+   "style": "bravo"
+  },
+  "Delegacia do Cabral": {
+   "chief": "Delegado Cabral",
+   "female": false,
+   "style": "piadista"
+  },
+  "Delegacia do Vasconcelos": {
+   "chief": "Delegado Vasconcelos",
+   "female": false,
+   "style": "fina"
+  },
+  "Distrito Central": {
+   "chief": "Comandante Brito",
+   "female": false,
+   "style": "bravo"
+  },
+  "Distrito Leste": {
+   "chief": "Comandante Iara",
+   "female": true,
+   "style": "piadista"
+  },
+  "Distrito Norte": {
+   "chief": "Comandante Sousa",
+   "female": false,
+   "style": "fina"
+  },
+  "Distrito Oeste": {
+   "chief": "Comandante Rita",
+   "female": true,
+   "style": "bravo"
+  },
+  "Distrito Sul": {
+   "chief": "Comandante Duarte",
+   "female": false,
+   "style": "piadista"
+  }
+ },
+ "taunts": {
+  "bravo": [
+   "Essa cidade é minha, novato!",
+   "Volta pra vila, que aqui é coisa séria.",
+   "Enquanto você dorme, eu prendo."
+  ],
+  "fina": [
+   "Que pena... talvez na próxima.",
+   "Profissionalismo faz diferença, não é?",
+   "Aprenda comigo, querido."
+  ],
+  "piadista": [
+   "Cadê você? Foi tomar um cafezinho?",
+   "Sua viatura é a pé, é?",
+   "Obrigado pelas ocorrências de graça!"
+  ]
+ },
+ "defeats": {
+  "bravo": [
+   "Isso não vai ficar assim!",
+   "Sorte de principiante..."
+  ],
+  "fina": [
+   "Parabéns. Por enquanto.",
+   "Hum. Não esperava isso."
+  ],
+  "piadista": [
+   "Tá bom, tá bom, você ganhou essa.",
+   "Eita! Me passou!"
+  ]
+ }
+}

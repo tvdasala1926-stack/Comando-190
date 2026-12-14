@@ -56,5 +56,41 @@
   ],
   "effect_per_level": 1,
   "desc": "Libera avião e piloto"
+ },
+ {
+  "id": "carceragem",
+  "name": "Carceragem",
+  "max_level": 5,
+  "costs": [
+   800,
+   4000,
+   15000,
+   60000,
+   200000
+  ],
+  "effect_per_level": 2,
+  "desc": "+2 vagas na cela"
+ },
+ {
+  "id": "academia",
+  "name": "Academia",
+  "max_level": 1,
+  "costs": [
+   6000
+  ],
+  "effect_per_level": 1,
+  "desc": "Libera Força Tática"
+ },
+ {
+  "id": "central",
+  "name": "Central de despacho",
+  "max_level": 3,
+  "costs": [
+   10000,
+   80000,
+   500000
+  ],
+  "effect_per_level": 1,
+  "desc": "Atende ocorrências sozinha e rende com o app fechado"
  }
 ]
