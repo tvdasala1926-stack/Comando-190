@@ -1,0 +1,37 @@
+extends ManagePanel
+## As 5 cidades: abrir delegacia ou ir até ela.
+
+signal city_chosen(city_id: int)
+
+var action_buttons := {}
+
+func _title() -> String:
+	return "Cidades"
+
+func _build() -> void:
+	action_buttons.clear()
+	var s: GameState = Game.state
+	info_l.text = "Bem-vindo, chefe! Abra sua primeira delegacia para começar." if s.stations.is_empty() else "Expanda sua força pelas cidades."
+	for c in Game.data.cities:
+		var id: int = c.id
+		var rivals := "sem concorrência" if c.rivals.is_empty() else "%d delegacia(s) rival(is)" % c.rivals.size()
+		if s.stations.has(id):
+			var rep := int(round(s.reputations[id].player))
+			action_buttons[id] = card(c.name, "Sua delegacia  •  Rep %d  •  %s" % [rep, rivals], "Ir", true, func(): _go(id))
+		else:
+			var why := ""
+			if s.level < c.unlock_level:
+				why = "Nível %d" % c.unlock_level
+			elif s.money < c.unlock_cost:
+				why = "Faltam " + UiKit.money(c.unlock_cost - s.money)
+			var detail := "Abrir: %s  •  nível %d  •  %s" % [UiKit.money(c.unlock_cost), c.unlock_level, rivals]
+			action_buttons[id] = card(c.name, detail, "Abrir delegacia" if why == "" else why, why == "", func(): _open_city(id))
+
+func _open_city(id: int) -> void:
+	if Game.act(Game.state.open_station(id)) == "":
+		_go(id)
+
+func _go(id: int) -> void:
+	Game.current_city = id
+	visible = false
+	city_chosen.emit(id)

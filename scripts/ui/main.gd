@@ -49,6 +49,11 @@ func _ready() -> void:
 
 	occ_panel = OccPanel.instantiate()
 	root.add_child(occ_panel)
+	for id in ["team", "fleet", "station", "ranking", "cities"]:
+		var p = load("res://scenes/panels/%s_panel.tscn" % id).instantiate()
+		root.add_child(p)
+		panels[id] = p
+	panels.cities.city_chosen.connect(go_to_city)
 
 	top_bar.city_step.connect(_on_city_step)
 	banner.occurrence_tapped.connect(_on_banner)
@@ -59,6 +64,8 @@ func _ready() -> void:
 
 	map.show_city(Game.current_city)
 	_refresh()
+	if Game.state.stations.is_empty():
+		open_panel("cities")
 	for ev in Game.pending_events:
 		banner.push_event(ev)
 	Game.pending_events.clear()
