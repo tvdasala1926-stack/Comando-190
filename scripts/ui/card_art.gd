@@ -13,6 +13,7 @@ const GOLD := Color("#ffd447")
 
 var key := ""
 var group := "police"
+static var _PORTRAITS := {}
 var tint := Color(0, 0, 0, 0)   # cor escolhida (pintura/uniforme), se houver
 
 func _init(p_key := "", p_group := "police") -> void:
@@ -38,6 +39,15 @@ func _draw() -> void:
 	draw_style_box(gl, Rect2(6, 6, s - 12, s * 0.42))
 	var c := Vector2(s / 2.0, s / 2.0)
 	var u := s / 96.0
+	if key in ["P", "T", "N", "Pi", "Ad"] and tint.a == 0:
+		var path := "res://assets/portraits/unit_%s.png" % key
+		var tex: Texture2D = _PORTRAITS.get(path)
+		if tex == null:
+			_PORTRAITS[path] = load(path)
+			queue_redraw.call_deferred()
+		else:
+			draw_texture_rect(tex, Rect2(Vector2(4, 4), Vector2(s - 8, s - 8)), false)
+			return
 	match key:
 		"P": _officer(c, u, tint if tint.a > 0 else NAVY, false)
 		"T": _tactical(c, u)

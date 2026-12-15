@@ -22,37 +22,47 @@ static func line(rival_name: String, taunt: bool) -> String:
 func _init() -> void:
 	custom_minimum_size = Vector2(72, 72)
 
+static var _cache := {}
+
+## Textura carregada fora do desenho: a 1ª vez que aparece só fica pronta no quadro seguinte.
+func _tex(path: String) -> Texture2D:
+	if not _cache.has(path):
+		_cache[path] = load(path)
+		queue_redraw.call_deferred()
+		return null
+	return _cache[path]
+
+## Caminho do retrato (pacote Kenney Modular Characters montado por tools/make_portraits.py).
+static func portrait_path(skin: int, hair: int, female: bool, mustache: bool) -> String:
+	return "res://assets/portraits/chief_%d_%d_%s%s.png" % [skin % 5, hair % 5, "f" if female else "m", "_b" if mustache and not female else ""]
+
 func _draw() -> void:
 	var h := absi(hash(rival if not is_player else "player"))
 	var c := size / 2.0
-	var r := minf(size.x, size.y) * 0.42
-	var skin: Color = SKINS[h % SKINS.size()]
-	var hair: Color = HAIRS[(h / 7) % HAIRS.size()]
+	var r := minf(size.x, size.y) * 0.5
+	var skin := h % 5
+	var hair := (h / 7) % 5
 	var female: bool = false if is_player else info(rival).female
 	var mustache := (h / 3) % 2 == 0
 	if is_player:
 		var ch: Chief = Game.state.chief
-		skin = SKINS[ch.skin % SKINS.size()]
-		hair = HAIRS[ch.hair % HAIRS.size()]
+		skin = ch.skin
+		hair = ch.hair
 		female = ch.female
 		mustache = ch.mustache
-	# fundo
-	draw_circle(c, r * 1.15, Color("#2f5fb3") if is_player else Color("#3a2f55"))
-	# cabelo comprido atrás (mulher)
-	if female:
-		draw_rect(Rect2(c + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.05)), hair)
-	# rosto
-	draw_circle(c + Vector2(0, r * 0.1), r * 0.72, skin)
-	# olhos
-	for sx in [-1, 1]:
-		draw_circle(c + Vector2(sx * r * 0.27, r * 0.02), r * 0.08, Color("#1b1b1b"))
-	# bigode ou boca
-	if not female and mustache:
-		draw_rect(Rect2(c + Vector2(-r * 0.3, r * 0.3), Vector2(r * 0.6, r * 0.12)), hair)
-	else:
-		draw_line(c + Vector2(-r * 0.2, r * 0.38), c + Vector2(r * 0.2, r * 0.38), Color("#7a2b2b"), 3.0)
-	# quepe
-	var cap: Color = Game.state.cosmetics.uniform_color() if is_player else Color("#2a2a2a")
-	draw_rect(Rect2(c + Vector2(-r * 0.8, -r * 0.75), Vector2(r * 1.6, r * 0.45)), cap)
-	draw_rect(Rect2(c + Vector2(-r * 0.95, -r * 0.34), Vector2(r * 1.9, r * 0.14)), cap.darkened(0.3))
-	draw_circle(c + Vector2(0, -r * 0.55), r * 0.12, UiKit.ACCENT)
+	draw_circle(c, r, Color("#0b1530"))
+	draw_circle(c, r - 3, Color("#2f5fb3") if is_player else Color("#5a3f8a"))
+	var tex := _tex(portrait_path(skin, hair, female, mustache))
+	if tex != null:
+		# Recorta o retrato em círculo: polígono com UV.
+		var rr := r - 3.0
+		var box := Rect2(c - Vector2(rr, rr) * 1.05, Vector2(rr, rr) * 2.1)
+		var pts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for i in 48:
+			var a := TAU * i / 48.0
+			var p := c + Vector2(cos(a), sin(a)) * rr
+			pts.append(p)
+			uvs.append((p - box.position) / box.size)
+		draw_colored_polygon(pts, Color.WHITE, uvs, tex)
+	draw_arc(c, r - 1.5, 0, TAU, 48, Color("#ffd447") if is_player else Color("#0b1530"), 3.0, true)
