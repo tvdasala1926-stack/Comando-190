@@ -34,6 +34,11 @@ var daily := DailyBonus.new()
 var chief := Chief.new()
 var station_name := ""       # nome da sua delegacia (escolhido no começo)
 var tz_seconds := 0            # fuso do celular (para o bônus diário virar à meia-noite)
+var gates := {}                # city_id -> true: missão especial vencida (libera a compra)
+var visited := {}              # city_id -> true: já viu a cutscene de chegada
+var require_gates := false     # o jogo liga; testes antigos não precisam
+
+const GATE_TIME := 180.0
 
 const RAIN_ROLL_EVERY := 240.0
 const RAIN_CHANCE := 0.25
@@ -77,6 +82,8 @@ func open_station(city_id: int) -> String:
 		return "Cidade desconhecida"
 	if level < c.unlock_level:
 		return "Precisa do nível %d" % c.unlock_level
+	if not gate_done(city_id):
+		return "Vença a missão especial primeiro"
 	if money < c.unlock_cost:
 		return "Dinheiro insuficiente"
 	money -= c.unlock_cost
@@ -89,6 +96,45 @@ func open_station(city_id: int) -> String:
 	spawn_timers[city_id] = 0.0
 	_log("Delegacia aberta em %s!" % c.name)
 	return ""
+
+# ---------- Missão especial para liberar cidade ----------
+
+func gate_done(city_id: int) -> bool:
+	return not require_gates or city_id <= 1 or gates.has(city_id) or stations.has(city_id)
+
+func gate_occ(city_id: int) -> Dictionary:
+	return data.occurrence("missao_cidade_%d" % city_id)
+
+func active_gate() -> Dictionary:
+	for o in active:
+		if int(o.get("gate", 0)) > 0:
+			return o
+	return {}
+
+func start_gate(city_id: int, now: float) -> String:
+	var c := data.city(city_id)
+	if c.is_empty() or gate_occ(city_id).is_empty():
+		return "Cidade desconhecida"
+	if gate_done(city_id):
+		return "Missão já vencida"
+	if level < c.unlock_level:
+		return "Precisa do nível %d" % c.unlock_level
+	if stations.is_empty():
+		return "Abra a delegacia primeiro"
+	if not active_gate().is_empty():
+		return "Já tem uma missão especial em andamento"
+	var host: int = stations.keys().max()
+	var uid := spawn_now(host, gate_occ(city_id).id, now)
+	find_active(uid)["gate"] = city_id
+	_log("Missão especial: %s" % gate_occ(city_id).name)
+	return ""
+
+func mark_visited(city_id: int) -> bool:
+	## true se é a primeira visita (mostra a cutscene completa)
+	if visited.has(city_id):
+		return false
+	visited[city_id] = true
+	return true
 
 func buy_unit(city_id: int, code: String) -> String:
 	var st: Station = stations.get(city_id)
@@ -132,11 +178,11 @@ func spawn_now(city_id: int, occ_id: String, now: float, prank := false) -> int:
 	var loc := OccurrenceSpawner.pick_location(data.city(city_id), occ.location_kind, rng)
 	var o := {
 		"uid": next_uid, "occ_id": occ_id, "city_id": city_id, "location": loc,
-		"expires_at": now + DispatchRules.time_limit(occ.size) * (1.0 + CAMERA_TIME * camera_level(city_id)),
+		"expires_at": now + float(occ.get("time_limit", DispatchRules.time_limit(occ.size))) * (1.0 + CAMERA_TIME * camera_level(city_id)),
 		"dispatched": false, "sent": {}, "ends_at": 0.0, "chance": 0.0,
 		"prank": prank, "call": Calls.make_text(occ, loc.name, city_id, prank, rng, data.calls),
 		"unit_ids": [], "auto": false, "arrive_at": 0.0, "flag": "", "chase_bonus": false,
-		"borrowed": [],
+		"borrowed": [], "gate": 0,
 	}
 	next_uid += 1
 	active.append(o)
@@ -488,6 +534,10 @@ func tick(now: float) -> Array:
 			continue  # app fechado: some sem punição
 		if o.prank:
 			continue  # trote ignorado não tira reputação
+		if int(o.get("gate", 0)) > 0:
+			ev.append({"type": "gate_failed", "uid": o.uid, "city_id": o.city_id, "gate": int(o.gate)})
+			_log("Missão especial perdida. Tente de novo.")
+			continue
 		var occ := data.occurrence(o.occ_id)
 		var rival: String = reputations[o.city_id].on_ignored(occ.size, rng)
 		ev.append({"type": "expired", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id, "rival": rival})
@@ -644,7 +694,7 @@ func _spawn(cid: int, now: float) -> Array:
 	if rng.randf() < rep.player_share():
 		var in_city := 0
 		for o in active:
-			if o.city_id == cid and not o.dispatched:
+			if o.city_id == cid and not o.dispatched and int(o.get("gate", 0)) == 0:
 				in_city += 1
 		if in_city >= OccurrenceSpawner.MAX_ACTIVE:
 			return []
@@ -685,6 +735,11 @@ func _resolve(o: Dictionary) -> Array:
 		_log("Sucesso: %s (+$%d)" % [occ.name, gained])
 		var ev: Array = [{"type": "success", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id, "money": gained, "xp": occ.reward_xp, "prisoners": jailed}]
 		ev.append_array(gain_xp(occ.reward_xp))
+		var gate := int(o.get("gate", 0))
+		if gate > 0:
+			gates[gate] = true
+			_log("%s liberada!" % data.city(gate).name)
+			ev.append({"type": "gate_done", "city_id": o.city_id, "gate": gate, "name": data.city(gate).name})
 		ev.append_array(st.complete_mission(o.get("unit_ids", []), data))
 		for b in o.get("borrowed", []):
 			if stations.has(int(b.city_id)):
@@ -703,7 +758,10 @@ func _resolve(o: Dictionary) -> Array:
 		return ev
 	rep.on_failure(occ.size)
 	_log("Falhou: %s" % occ.name)
-	return [{"type": "failure", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id}]
+	var fail: Array = [{"type": "failure", "uid": o.uid, "city_id": o.city_id, "occ_id": o.occ_id}]
+	if int(o.get("gate", 0)) > 0:
+		fail.append({"type": "gate_failed", "uid": o.uid, "city_id": o.city_id, "gate": int(o.gate)})
+	return fail
 
 func _log(msg: String) -> void:
 	log.append(msg)

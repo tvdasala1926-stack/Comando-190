@@ -24,6 +24,7 @@ static func to_dict(s: GameState) -> Dictionary:
 		"events": _keys_to_str(s.events), "event_timer": s.event_timer,
 		"tutorial_step": s.tutorial_step, "cosmetics": s.cosmetics.to_dict(), "rain_until": s.rain_until, "operation": s.operation.to_dict(), "weather_timer": s.weather_timer, "positions": _keys_to_str(s.positions),
 		"daily": s.daily.to_dict(), "chief": s.chief.to_dict(), "station_name": s.station_name,
+		"gates": s.gates.keys(), "visited": s.visited.keys(),
 	}
 
 static func _keys_to_str(d: Dictionary) -> Dictionary:
@@ -59,6 +60,7 @@ static func from_dict(d: Dictionary, data: GameData) -> GameState:
 			"unit_ids": o.get("unit_ids", []).map(func(x): return int(x)), "auto": bool(o.get("auto", false)),
 			"arrive_at": float(o.get("arrive_at", 0.0)), "flag": str(o.get("flag", "skip")), "chase_bonus": bool(o.get("chase_bonus", false)),
 			"borrowed": o.get("borrowed", []).map(func(b): return {"city_id": int(b.city_id), "ids": b.ids.map(func(x): return int(x))}),
+			"gate": int(o.get("gate", 0)),
 		})
 	for m in d.get("log", []):
 		s.log.append(str(m))
@@ -77,6 +79,14 @@ static func from_dict(d: Dictionary, data: GameData) -> GameState:
 	s.daily = DailyBonus.from_dict(d.get("daily", {}))
 	s.chief = Chief.from_dict(d.get("chief", {}))
 	s.station_name = str(d.get("station_name", ""))
+	for k in d.get("gates", []):
+		s.gates[int(k)] = true
+	if d.has("visited"):
+		for k in d.visited:
+			s.visited[int(k)] = true
+	else:
+		for k in s.stations:
+			s.visited[int(k)] = true  # save antigo: sem cutscene das cidades que já tinha
 	s.tutorial_step = int(d.get("tutorial_step", 0 if d.get("version", 1) >= 2 else 99))
 	var pos: Dictionary = d.get("positions", {})
 	for k in pos:

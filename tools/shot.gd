@@ -47,6 +47,20 @@ func _initialize() -> void:
 		main._on_fx_event({"type": "level_up", "level": 12})
 		for i in 12:
 			await process_frame
+	elif a.size() > 4 and a[4].begins_with("cut"):
+		# cut1 = cutscene completa; cutq = transição rápida
+		main.cutscene.play(city, a[4] != "cutq", func(): pass)
+		print("cut start")
+		for i in (8 if a[4] == "cutq" else 50):
+			await process_frame
+		print("cut t=", main.cutscene._t)
+		root.get_texture().get_image().save_png(out)
+		quit()
+		return
+	elif a.size() > 4 and a[4] == "gates":
+		gs.require_gates = true
+		gs.start_gate(city + 1, Time.get_unix_time_from_system())
+		main.open_panel("cities")
 	elif a.size() > 4 and a[4] != "":
 		main.open_panel(a[4])
 	for i in (0 if a.size() > 4 and a[4] == "fx" else 40):

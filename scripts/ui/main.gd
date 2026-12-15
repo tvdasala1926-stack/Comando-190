@@ -20,6 +20,7 @@ var radio: RadioFeed
 var news: NewsPopup
 var daily: DailyPopup
 var title_screen: TitleScreen
+var cutscene: CityCutscene
 var chase: ChaseGame       # id -> painel de gestão (Task 11)
 
 func _ready() -> void:
@@ -107,6 +108,7 @@ void fragment() {
 		root.add_child(p)
 		panels[id] = p
 	panels.cities.city_chosen.connect(go_to_city)
+	panels.cities.gate_started.connect(_on_gate_started)
 	var mp := MissionsPanel.new()
 	root.add_child(mp)
 	panels["missions"] = mp
@@ -146,6 +148,8 @@ void fragment() {
 	root.add_child(news)
 	daily = DailyPopup.new()
 	root.add_child(daily)
+	cutscene = CityCutscene.new()
+	root.add_child(cutscene)
 
 	map.show_city(Game.current_city)
 	_refresh()
@@ -166,10 +170,27 @@ func _refresh() -> void:
 		if p.visible and p.has_method("refresh"):
 			p.refresh()
 
-func go_to_city(city_id: int) -> void:
+func go_to_city(city_id: int, anim := true) -> void:
+	var first := Game.state.mark_visited(city_id)
+	if not anim or (city_id == Game.current_city and not first):
+		_switch_city(city_id)
+		return
+	cutscene.play(city_id, first, func(): _switch_city(city_id))
+	if first:
+		Game.save()
+
+func _switch_city(city_id: int) -> void:
 	Game.current_city = city_id
 	map.show_city(city_id)
 	_refresh()
+
+func _on_gate_started(uid: int) -> void:
+	var o := Game.state.find_active(uid)
+	if o.is_empty():
+		return
+	if int(o.city_id) != Game.current_city:
+		_switch_city(int(o.city_id))
+	map.focus_occurrence(uid)
 
 func _on_city_step(dir: int) -> void:
 	var ids: Array = Game.state.stations.keys()
@@ -181,7 +202,7 @@ func _on_city_step(dir: int) -> void:
 
 func _on_banner(ev: Dictionary) -> void:
 	if ev.city_id != Game.current_city:
-		go_to_city(ev.city_id)
+		_switch_city(ev.city_id)
 	map.focus_occurrence(ev.uid)
 
 func open_panel(id: String) -> void:
@@ -212,3 +233,5 @@ func _on_fx_event(ev: Dictionary) -> void:
 			news.show_news(ev)
 		"daily":
 			celebrate.show_text("+" + UiKit.money(ev.money), Color("#ffd447"))
+		"gate_done":
+			celebrate.show_text("CIDADE LIBERADA!", Color("#7dff8a"))

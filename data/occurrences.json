@@ -761,5 +761,123 @@
     "chance": 0.3
    }
   ]
+ },
+ {
+  "id": "missao_cidade_2",
+  "name": "Quadrilha foge para São Bento",
+  "size": "G",
+  "required": {
+   "P": 4,
+   "V": 2
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 1200,
+  "reward_xp": 600,
+  "gate_for": 2,
+  "time_limit": 180
+ },
+ {
+  "id": "missao_cidade_3",
+  "name": "Comboio de presos",
+  "size": "G",
+  "required": {
+   "P": 8,
+   "V": 4
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 12000,
+  "reward_xp": 1350,
+  "gate_for": 3,
+  "time_limit": 180
+ },
+ {
+  "id": "missao_cidade_4",
+  "name": "Assalto ao trem pagador",
+  "size": "G",
+  "required": {
+   "P": 12,
+   "T": 2,
+   "V": 6
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 120000,
+  "reward_xp": 2400,
+  "gate_for": 4,
+  "time_limit": 180
+ },
+ {
+  "id": "missao_cidade_5",
+  "name": "Fuga em massa",
+  "size": "Gig",
+  "required": {
+   "P": 16,
+   "T": 4,
+   "V": 8,
+   "B": 1
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 1500000,
+  "reward_xp": 3750,
+  "gate_for": 5,
+  "time_limit": 180
+ },
+ {
+  "id": "missao_cidade_6",
+  "name": "Pirataria no porto",
+  "size": "Gig",
+  "required": {
+   "P": 18,
+   "T": 6,
+   "V": 8,
+   "H": 1,
+   "Pi": 1
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 4500000,
+  "reward_xp": 5400,
+  "gate_for": 6,
+  "time_limit": 180
+ },
+ {
+  "id": "missao_cidade_7",
+  "name": "Comboio do contrabando",
+  "size": "Gig",
+  "required": {
+   "P": 20,
+   "T": 8,
+   "B": 2,
+   "H": 1,
+   "Pi": 1
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 12000000,
+  "reward_xp": 7350,
+  "gate_for": 7,
+  "time_limit": 180
+ },
+ {
+  "id": "missao_cidade_8",
+  "name": "Atentado à capital",
+  "size": "Gig",
+  "required": {
+   "P": 25,
+   "T": 10,
+   "B": 3,
+   "H": 2,
+   "A": 1,
+   "Pi": 3
+  },
+  "location_kind": "rua",
+  "rarity": {},
+  "reward_money": 37500000,
+  "reward_xp": 9600,
+  "gate_for": 8,
+  "time_limit": 180
  }
 ]

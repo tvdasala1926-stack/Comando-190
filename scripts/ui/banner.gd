@@ -92,12 +92,18 @@ func push_event(ev: Dictionary) -> void:
 		"press":
 			text = "Saiu no jornal! +%d de reputação" % int(Press.REP_BONUS)
 			color = Color("#4a5670")
+		"gate_done":
+			text = "Missão vencida! %s liberada para compra." % ev.name
+			color = Color("#1f7a3a")
+		"gate_failed":
+			text = "Missão especial falhou. Tente de novo em Cidades."
+			color = Color("#7a1f1f")
 		"level_up":
 			text = "Você subiu para o nível %d!" % ev.level
 			color = Color("#8a6a00")
 		_:
 			return
-	var icons := {"k9_found": "target", "prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation", "daily": "star", "press": "information"}
+	var icons := {"k9_found": "target", "prank_spotted": "checkmark", "prank_wrong": "cross", "prank_wasted": "cross", "promoted": "medal1", "auto": "target", "prison": "locked", "offline": "star", "event": "star", "taunt": "exclamation", "rival_defeat": "trophy", "spawned": "warning", "success": "checkmark", "failure": "cross", "level_up": "star", "rival_took": "exclamation", "expired": "exclamation", "daily": "star", "press": "information", "gate_done": "trophy", "gate_failed": "cross"}
 	_queue.append({"ev": ev, "text": text, "color": color, "icon": icons.get(ev.type, "")})
 	if _current.is_empty():
 		_next()
